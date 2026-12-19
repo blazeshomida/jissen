@@ -1,15 +1,11 @@
 name: Web Ready
 
+# No path filters: `ready` and `e2e` are required checks on `main`, so they must
+# report on every pull request, including docs-only ones.
 on:
   pull_request:
-    paths:
-      - "clients/web/**"
-      - ".github/workflows/ready.yml"
   push:
     branches: [main]
-    paths:
-      - "clients/web/**"
-      - ".github/workflows/ready.yml"
   workflow_dispatch:
 
 permissions:

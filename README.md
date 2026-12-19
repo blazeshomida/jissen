@@ -31,7 +31,7 @@ Run `pnpm run ready` for formatting, linting, type checking, unit tests and a pr
 
 ## GitHub Actions
 
-**Web Ready** runs on pull requests and pushes to `main` that touch `clients/web/`. It runs the readiness checks and the Playwright tests without changing files.
+**Web Ready** runs on every pull request and push to `main`. Its `ready` and `e2e` jobs are required checks for merging into `main`. It runs the readiness checks and the Playwright tests without changing files.
 
 **Format** is manual-only. Select a trusted branch in Actions to format tracked files in `clients/web/`, verify them, and commit any changes to that branch. It respects branch protections and never force-pushes.
 
