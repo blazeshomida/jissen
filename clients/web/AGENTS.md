@@ -6,7 +6,7 @@ Read the [root instructions](../AGENTS.md) first.
 
 - `src/router.tsx` owns code-based TanStack Router route definitions. TanStack Router is the routing authority.
 - `src/apps/` holds one folder per application (Home, Settings, Accounts and later others). Apps own their screens, local state and fixtures.
-- `src/shell/` will hold the app registry, preferences and command palette. The registry points at routes; it never defines them.
+- `src/shell/appCatalog.ts` holds app identity (id, label, keywords, entry path) as plain TypeScript for reuse by a future native client. `src/shell/registry.ts` adds web-only icons and checks each path against the route tree at compile time. The registry points at routes; it never defines them.
 - `src/index.css` and `components.json` own Tailwind and the shadcn theme (`base-vega`, Base UI primitives).
 - `vite.config.ts` composes configuration owned by `tooling/`. Preserve the minimal Vite+ compatibility catalog and override, strict TypeScript and the stable Babel React Compiler in inference mode.
 
