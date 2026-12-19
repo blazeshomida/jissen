@@ -3,8 +3,10 @@ import { createRootRoute, createRoute, createRouter, notFound } from "@tanstack/
 import { AccountDetail, AccountNotFound } from "@/apps/accounts/AccountDetail";
 import { AccountsLayout, AccountsList } from "@/apps/accounts/Accounts";
 import { Home } from "@/apps/home/Home";
+import { PlaceholderApp } from "@/apps/placeholder/PlaceholderApp";
 import { Settings } from "@/apps/settings/Settings";
 import { findAccount } from "@/mocks/accounts";
+import { type AppId } from "@/shell/appCatalog";
 import { validatePaletteSearch } from "@/shell/paletteControls";
 import { NotFound, RootError, RootLayout } from "@/shell/RootLayout";
 
@@ -55,9 +57,28 @@ const accountDetailRoute = createRoute({
   notFoundComponent: AccountNotFound,
 });
 
+/** Mock apps with empty pages, until each is built. */
+function placeholderRoute<const TPath extends AppId>(path: TPath) {
+  return createRoute({
+    getParentRoute: () => rootRoute,
+    path,
+    component: function PlaceholderScreen() {
+      return <PlaceholderApp appId={path} />;
+    },
+  });
+}
+
 export const routeTree = rootRoute.addChildren([
   homeRoute,
   settingsRoute,
+  placeholderRoute("journal"),
+  placeholderRoute("strategies"),
+  placeholderRoute("research"),
+  placeholderRoute("markets"),
+  placeholderRoute("risk"),
+  placeholderRoute("calendar"),
+  placeholderRoute("payouts"),
+  placeholderRoute("reports"),
   accountsRoute.addChildren([accountsIndexRoute, accountDetailRoute]),
 ]);
 

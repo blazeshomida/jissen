@@ -19,3 +19,10 @@
 ## Not in this decision
 
 Liquid Glass materials, iOS corner radii and spacing (see [0004](0004-shadcn-luma-style.md) for the shadcn Luma style), following the iPhone text size setting (`-apple-system-body`), and a red-up color option.
+
+## Update (December 19, 2026): shadcn colors
+
+Blaze switched surface, text and control colors back to shadcn's neutral theme (Tailwind neutral values in hex). The iOS type scale stays, and the iOS system hues stay for status colors shadcn doesn't define: links, gain, loss, warning and destructive. Two changes from shadcn's defaults:
+
+- Light mode uses neutral-100 (`#f5f5f5`) for the page, so white cards stand out, with muted text at `#707070`, one step darker than `#737373`, to keep 4.5:1 on that page.
+- Dark mode uses a true black page. Cards are `#171717` with a hairline edge (`--material-edge`) and a faint top highlight in `--card-shadow`, because drop shadows don't show on black.

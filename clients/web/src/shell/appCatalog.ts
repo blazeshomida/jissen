@@ -24,6 +24,62 @@ export const appCatalog = [
     path: "/accounts",
   },
   {
+    id: "journal",
+    label: "Journal",
+    description: "Trade notes and reviews",
+    keywords: ["notes", "review", "diary", "log"],
+    path: "/journal",
+  },
+  {
+    id: "strategies",
+    label: "Strategies",
+    description: "Playbooks and setups",
+    keywords: ["playbook", "setups", "rules", "systems"],
+    path: "/strategies",
+  },
+  {
+    id: "research",
+    label: "Research",
+    description: "Backtests and studies",
+    keywords: ["backtest", "studies", "analysis", "ideas"],
+    path: "/research",
+  },
+  {
+    id: "markets",
+    label: "Markets",
+    description: "Watchlists and charts",
+    keywords: ["watchlist", "charts", "quotes", "futures"],
+    path: "/markets",
+  },
+  {
+    id: "risk",
+    label: "Risk",
+    description: "Drawdown limits and exposure",
+    keywords: ["drawdown", "limits", "exposure", "rules"],
+    path: "/risk",
+  },
+  {
+    id: "calendar",
+    label: "Calendar",
+    description: "Economic events and sessions",
+    keywords: ["events", "news", "sessions", "schedule"],
+    path: "/calendar",
+  },
+  {
+    id: "payouts",
+    label: "Payouts",
+    description: "Prop firm payouts and fees",
+    keywords: ["withdrawals", "fees", "income", "prop"],
+    path: "/payouts",
+  },
+  {
+    id: "reports",
+    label: "Reports",
+    description: "Performance and tax reports",
+    keywords: ["performance", "tax", "statistics", "export"],
+    path: "/reports",
+  },
+  {
     id: "settings",
     label: "Settings",
     description: "Appearance and Home preferences",
@@ -34,7 +90,18 @@ export const appCatalog = [
 
 export type AppId = (typeof appCatalog)[number]["id"];
 
-export const defaultHomeShortcuts: readonly AppId[] = ["accounts", "settings"];
+export const defaultHomeShortcuts: readonly AppId[] = [
+  "accounts",
+  "strategies",
+  "markets",
+  "journal",
+  "risk",
+  "calendar",
+  "research",
+  "payouts",
+  "reports",
+  "settings",
+];
 
 export const homeShortcutsStore = createHomeShortcutsStore(
   appCatalog.map((app) => app.id),

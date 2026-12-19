@@ -59,7 +59,7 @@ export function Settings() {
           <CardTitle>
             <h2>Home</h2>
           </CardTitle>
-          <CardDescription>Restore the default shortcuts on the Home screen.</CardDescription>
+          <CardDescription>Restore the default apps on the Home screen.</CardDescription>
         </CardHeader>
         <CardContent>
           <Button

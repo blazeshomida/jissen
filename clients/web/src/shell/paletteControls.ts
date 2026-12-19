@@ -18,6 +18,42 @@ export function validatePaletteSearch(search: Record<string, unknown>): PaletteS
 
 let returnFocus: HTMLElement | null = null;
 
+/**
+ * iOS raises the keyboard only for a focus() made during the tap itself, but the
+ * palette's input mounts after the URL changes. So on touch screens, focus a
+ * hidden stand-in field now; the dialog then moves focus to the real input, and
+ * iOS keeps the keyboard up when focus moves from one field to another.
+ */
+function holdKeyboardForPalette() {
+  if (!globalThis.matchMedia?.("(pointer: coarse)").matches) {
+    return;
+  }
+  const standIn = document.createElement("input");
+  standIn.setAttribute("aria-hidden", "true");
+  standIn.tabIndex = -1;
+  // At the top, where the sheet's field appears: iOS scrolls the page to keep a
+  // focused field above the keyboard, and a stand-in at the bottom made it
+  // scroll the page on first open, leaving the page (not the results) to take
+  // touch drags until the keyboard closed. 16px or more, so iOS doesn't zoom.
+  standIn.style.cssText =
+    "position:fixed;top:22px;left:16px;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none";
+  document.body.append(standIn);
+  standIn.focus({ preventScroll: true });
+  // Remove it as soon as the real field takes focus: while two fields exist,
+  // iOS shows previous and next arrows above the keyboard.
+  const remove = () => {
+    document.removeEventListener("focusin", onFocusIn);
+    standIn.remove();
+  };
+  const onFocusIn = (event: FocusEvent) => {
+    if (event.target !== standIn) {
+      remove();
+    }
+  };
+  document.addEventListener("focusin", onFocusIn);
+  setTimeout(remove, 1000);
+}
+
 /** The element to refocus when the palette closes without navigating. */
 export function takeReturnFocus(): HTMLElement | null {
   const element = returnFocus;
@@ -39,6 +75,7 @@ export function usePaletteControls() {
       return;
     }
     returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    holdKeyboardForPalette();
     void navigate({
       to: ".",
       search: (previous) => ({ ...previous, palette: true }),
