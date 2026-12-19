@@ -28,13 +28,16 @@ export function createPersistedStore<T>(options: {
   const listeners = new Set<() => void>();
   let cache: { raw: string | null; value: T } | undefined;
 
-  function read(): T {
-    let raw: string | null = null;
+  function currentRaw(): string | null {
     try {
-      raw = storage()?.getItem(key) ?? null;
+      return storage()?.getItem(key) ?? null;
     } catch {
-      raw = null;
+      return null;
     }
+  }
+
+  function read(): T {
+    const raw = currentRaw();
     if (cache && cache.raw === raw) {
       return cache.value;
     }
@@ -66,11 +69,19 @@ export function createPersistedStore<T>(options: {
   return {
     get: read,
     set: (value) => {
-      try {
-        storage()?.setItem(key, JSON.stringify(serialize(value)));
-      } catch {
-        // Storage can be full or disabled; keep the in-memory value for this session.
-        cache = { raw: cache?.raw ?? null, value };
+      const target = storage();
+      let saved = false;
+      if (target) {
+        try {
+          target.setItem(key, JSON.stringify(serialize(value)));
+          saved = true;
+        } catch {
+          saved = false;
+        }
+      }
+      if (!saved) {
+        // Storage is unavailable, full or blocked: keep the value in memory for this session.
+        cache = { raw: currentRaw(), value };
       }
       notify();
     },
