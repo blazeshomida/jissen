@@ -1,0 +1,10 @@
+# Docs
+
+Technical decisions for Jissen. Product direction, research and planning live in the owner's Notion workspace; implementation lives in GitHub issues and pull requests.
+
+## Decisions
+
+| Record | Summary |
+| --- | --- |
+| [0001 — Clients: web-first, Expo later](decisions/0001-clients-web-first.md) | Vite+ and TanStack Router for the web client (designed mobile-first); Expo for a future mobile app |
+| [0002 — Navigation model](decisions/0002-navigation-model.md) | Home launcher, app registry over router routes, command palette overlay |
