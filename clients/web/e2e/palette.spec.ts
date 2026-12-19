@@ -124,8 +124,14 @@ test.describe("on a phone", () => {
 
   test("the header has a round Back button and a search button", async ({ page }) => {
     await page.goto("/settings");
-    await page.getByRole("button", { name: "Search apps" }).click();
+    const searchButton = page.getByRole("button", { name: "Search apps" });
+    const searchBox = await searchButton.boundingBox();
+    await searchButton.click();
     await expect(palette(page)).toBeVisible();
+    // Close sits exactly where the search button was.
+    await expect
+      .poll(() => page.getByRole("button", { name: "Close search" }).boundingBox())
+      .toEqual(searchBox);
     await page.keyboard.press("Escape");
 
     await page.getByRole("link", { name: "Back to Home" }).click();
@@ -148,7 +154,7 @@ test.describe("on a short phone screen, as with the keyboard up", () => {
     const sheet = await palette(page).boundingBox();
     const list = await results.boundingBox();
     expect(list!.y + list!.height).toBeLessThanOrEqual(sheet!.y + sheet!.height);
-    await expect(results).toHaveCSS("overscroll-behavior-y", "contain");
+    await expect(results).toHaveCSS("overscroll-behavior-y", "none");
 
     await results.hover();
     await page.mouse.wheel(0, 400);

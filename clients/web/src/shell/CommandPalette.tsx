@@ -92,10 +92,10 @@ export function CommandPalette() {
             : undefined
         }
         // Larger screens: a translucent dialog in the center, at a fixed height so
-        // it doesn't jump as results filter. Phones: a full-screen translucent
-        // sheet over the page, like Spotlight, filling only the visible viewport.
+        // it doesn't jump as results filter. Phones: a full-screen sheet on the
+        // page background (black in dark mode), filling only the visible viewport.
         // A flex column, so the results list is the only thing that scrolls.
-        className="material-translucent flex h-96 flex-col overflow-hidden rounded-[2rem] p-0 max-md:top-[var(--viewport-top,0px)] max-md:left-0 max-md:h-[var(--viewport-height,100dvh)] max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:shadow-none max-md:ring-0 md:max-w-xl max-md:data-open:zoom-in-100 max-md:data-open:slide-in-from-bottom-8"
+        className="flex h-96 flex-col overflow-hidden rounded-[2rem] p-0 max-md:top-[var(--viewport-top,0px)] max-md:left-0 max-md:h-[var(--viewport-height,100dvh)] max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:bg-background max-md:shadow-none max-md:ring-0 md:material-translucent md:max-w-xl max-md:data-open:zoom-in-100 max-md:data-open:slide-in-from-bottom-8"
       >
         <DialogTitle className="sr-only">Search apps and commands</DialogTitle>
         <PaletteContent
@@ -160,10 +160,11 @@ function PaletteContent({
       label="Search apps and commands"
       shouldFilter={false}
       loop
-      // Phones put the field at the top, like Spotlight, with a close button
-      // beside it. iOS floats its form toolbar over whatever sits just above the
-      // keyboard, so nothing important goes there.
-      className="min-h-0 flex-1 bg-transparent max-md:rounded-none max-md:px-4 max-md:pt-[max(0.5rem,env(safe-area-inset-top))] max-md:pb-[max(1rem,env(safe-area-inset-bottom))]"
+      // Phones put the field at the top, like Spotlight. The close button lands
+      // exactly where the header's search button was (22px top padding centers
+      // the 44px button on the 48px field), so search and close share one spot.
+      // The list ends at the last result: no padding past it, no bounce.
+      className="min-h-0 flex-1 bg-transparent max-md:rounded-none max-md:px-4 max-md:pt-[22px] max-md:pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
@@ -179,7 +180,7 @@ function PaletteContent({
             <Button
               variant="secondary"
               size="icon-lg"
-              className="size-12 shrink-0 rounded-full md:hidden"
+              className="size-11 shrink-0 rounded-full md:hidden"
               aria-label="Close search"
             />
           }
@@ -187,10 +188,7 @@ function PaletteContent({
           <X aria-hidden="true" className="size-5" />
         </DialogClose>
       </div>
-      <CommandList
-        aria-label="Results"
-        className="max-h-none min-h-0 flex-1 overscroll-contain max-md:pb-16"
-      >
+      <CommandList aria-label="Results" className="max-h-none min-h-0 flex-1 overscroll-none">
         <CommandEmpty>No results</CommandEmpty>
         {topHit ? (
           <CommandGroup heading="Top hit" className="**:[[cmdk-group-heading]]:sr-only">
