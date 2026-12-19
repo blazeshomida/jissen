@@ -44,7 +44,7 @@ export function CommandPalette() {
           }
           return takeReturnFocus() ?? true;
         }}
-        className="top-[12svh] translate-y-0 overflow-hidden p-0 sm:max-w-xl"
+        className="material-translucent top-[12svh] translate-y-0 overflow-hidden p-0 sm:max-w-xl"
       >
         <DialogTitle className="sr-only">Search apps and commands</DialogTitle>
         <PaletteContent
@@ -102,7 +102,7 @@ function PaletteContent({
   }
 
   return (
-    <Command label="Search apps and commands" shouldFilter={false} loop>
+    <Command label="Search apps and commands" shouldFilter={false} loop className="bg-transparent">
       <CommandInput
         ref={inputRef}
         placeholder="Search apps and commands"
