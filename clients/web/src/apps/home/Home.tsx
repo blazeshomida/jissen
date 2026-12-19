@@ -1,40 +1,22 @@
 import { Link } from "@tanstack/react-router";
-import { Search } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { Kbd } from "@/components/ui/kbd";
-import { usePaletteControls } from "@/shell/paletteControls";
 import { findApp, homeShortcutsStore } from "@/shell/registry";
+import { SearchButton } from "@/shell/SearchButton";
 import { usePersistedStore } from "@/shell/usePersistedStore";
 
-function shortcutHint() {
-  const platform = globalThis.navigator?.userAgent ?? "";
-  return /Mac|iPhone|iPad/.test(platform) ? "⌘K" : "Ctrl K";
-}
-
 export function Home() {
-  const { openPalette } = usePaletteControls();
   const shortcuts = usePersistedStore(homeShortcutsStore)
     .map(findApp)
     .filter((app) => app !== undefined);
 
   return (
-    <main className="mx-auto grid min-h-svh max-w-3xl content-start gap-8 p-8 pt-[15svh]">
+    <main className="mx-auto grid min-h-svh max-w-3xl content-start gap-8 p-8 pt-[15svh] max-md:pb-32">
       <header className="grid gap-1">
         <h1 className="text-large-title">Jissen</h1>
         <p className="text-muted-foreground">The operating system for your trading business.</p>
       </header>
-      <Button
-        variant="outline"
-        size="lg"
-        onClick={openPalette}
-        className="w-full max-w-md justify-start text-muted-foreground"
-      >
-        <Search data-icon="inline-start" aria-hidden="true" />
-        <span className="flex-1 text-left">Search apps</span>
-        <Kbd>{shortcutHint()}</Kbd>
-      </Button>
+      <SearchButton variant="field" className="w-full max-w-md max-md:hidden" />
       {shortcuts.length > 0 ? (
         <nav aria-label="Home shortcuts">
           <ul className="grid grid-cols-3 gap-6 sm:grid-cols-5">
@@ -61,6 +43,10 @@ export function Home() {
           </EmptyHeader>
         </Empty>
       )}
+      {/* Phones search from the bottom, like iOS Settings: within thumb reach. */}
+      <div className="fixed inset-x-0 bottom-0 z-10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden">
+        <SearchButton variant="bar" className="w-full" />
+      </div>
     </main>
   );
 }

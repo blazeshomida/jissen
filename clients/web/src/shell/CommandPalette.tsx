@@ -1,5 +1,5 @@
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Command,
@@ -17,13 +17,48 @@ import { takeReturnFocus, usePaletteControls } from "./paletteControls";
 import { apps, findApp, homeShortcutsStore } from "./registry";
 import { usePersistedStore } from "./usePersistedStore";
 
+declare module "react" {
+  interface CSSProperties {
+    /** Set on the palette for its phone sheet position; see useKeyboardInset. */
+    "--keyboard-inset"?: string;
+  }
+}
+
 const groups = ["Apps", "Home"] as const;
+
+/**
+ * How far the on-screen keyboard covers the bottom of the layout viewport, so the
+ * phone sheet can sit just above it. iOS Safari overlays the keyboard instead of
+ * resizing the page; browsers that honor `interactive-widget=resizes-content`
+ * report 0 here.
+ */
+function useKeyboardInset(active: boolean) {
+  const [inset, setInset] = useState(0);
+  useEffect(() => {
+    const viewport = active ? globalThis.visualViewport : undefined;
+    function update() {
+      if (viewport) {
+        setInset(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop));
+      }
+    }
+    update();
+    viewport?.addEventListener("resize", update);
+    viewport?.addEventListener("scroll", update);
+    return () => {
+      viewport?.removeEventListener("resize", update);
+      viewport?.removeEventListener("scroll", update);
+      setInset(0);
+    };
+  }, [active]);
+  return inset;
+}
 
 export function CommandPalette() {
   const { palette } = useSearch({ from: "__root__" });
   const { closePalette } = usePaletteControls();
   const navigatedRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const keyboardInset = useKeyboardInset(palette === true);
 
   return (
     <Dialog
@@ -44,7 +79,10 @@ export function CommandPalette() {
           }
           return takeReturnFocus() ?? true;
         }}
-        className="material-translucent top-[12svh] translate-y-0 overflow-hidden p-0 sm:max-w-xl"
+        style={{ "--keyboard-inset": `${keyboardInset}px` }}
+        // Phones: a sheet at the bottom with the field last, above the keyboard,
+        // like iOS search. Larger screens: a dialog near the top.
+        className="material-translucent top-auto bottom-[calc(var(--keyboard-inset)+max(0.75rem,env(safe-area-inset-bottom)))] max-h-[min(32rem,calc(100svh-var(--keyboard-inset)-6rem))] translate-y-0 overflow-hidden p-0 sm:max-w-xl md:top-[12svh] md:bottom-auto md:max-h-none data-open:slide-in-from-bottom-4 md:data-open:slide-in-from-bottom-0"
       >
         <DialogTitle className="sr-only">Search apps and commands</DialogTitle>
         <PaletteContent
@@ -102,7 +140,12 @@ function PaletteContent({
   }
 
   return (
-    <Command label="Search apps and commands" shouldFilter={false} loop className="bg-transparent">
+    <Command
+      label="Search apps and commands"
+      shouldFilter={false}
+      loop
+      className="bg-transparent max-md:flex-col-reverse"
+    >
       <CommandInput
         ref={inputRef}
         placeholder="Search apps and commands"

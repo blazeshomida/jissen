@@ -100,3 +100,28 @@ test("opening the app already on screen closes the palette and keeps focus", asy
   await expect(page).toHaveURL(/\/settings$/);
   await expect(theme).toBeFocused();
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the bottom search bar opens the palette", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Search apps" }).click();
+    await expect(palette(page)).toBeVisible();
+    await expect(search(page)).toBeFocused();
+
+    await search(page).fill("acc");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { level: 1, name: "Accounts" })).toBeFocused();
+  });
+
+  test("the header has a round Back button and a search button", async ({ page }) => {
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "Search apps" }).click();
+    await expect(palette(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("link", { name: "Back to Home" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Jissen" })).toBeVisible();
+  });
+});
