@@ -1,6 +1,8 @@
 import { Link, Outlet, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { CommandPalette } from "./CommandPalette";
+import { usePaletteControls } from "./paletteControls";
 import { ThemeController } from "./ThemeController";
 
 /** Moves focus to the new screen's main heading after client-side navigation. */
@@ -9,7 +11,8 @@ function useFocusHeadingOnNavigate() {
   useEffect(
     () =>
       router.subscribe("onResolved", (event) => {
-        if (!event.fromLocation || event.fromLocation.href === event.toLocation.href) {
+        // Search-only changes (such as opening or closing the palette) keep focus where it is.
+        if (!event.fromLocation || event.fromLocation.pathname === event.toLocation.pathname) {
           return;
         }
         const heading = document.querySelector<HTMLElement>("main h1");
@@ -22,12 +25,35 @@ function useFocusHeadingOnNavigate() {
   );
 }
 
+/** Cmd+K or Ctrl+K toggles the command palette from anywhere. */
+function usePaletteShortcut() {
+  const router = useRouter();
+  const { openPalette, closePalette } = usePaletteControls();
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey) || event.altKey) {
+        return;
+      }
+      event.preventDefault();
+      if (router.state.location.search.palette === true) {
+        closePalette();
+      } else {
+        openPalette();
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [router, openPalette, closePalette]);
+}
+
 export function RootLayout() {
   useFocusHeadingOnNavigate();
+  usePaletteShortcut();
   return (
     <>
       <ThemeController />
       <Outlet />
+      <CommandPalette />
     </>
   );
 }

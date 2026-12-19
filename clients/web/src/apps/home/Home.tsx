@@ -1,9 +1,17 @@
 import { Link } from "@tanstack/react-router";
+import { Search } from "lucide-react";
 
+import { usePaletteControls } from "@/shell/paletteControls";
 import { findApp, homeShortcutsStore } from "@/shell/registry";
 import { usePersistedStore } from "@/shell/usePersistedStore";
 
+function shortcutHint() {
+  const platform = globalThis.navigator?.userAgent ?? "";
+  return /Mac|iPhone|iPad/.test(platform) ? "⌘K" : "Ctrl K";
+}
+
 export function Home() {
+  const { openPalette } = usePaletteControls();
   const shortcuts = usePersistedStore(homeShortcutsStore)
     .map(findApp)
     .filter((app) => app !== undefined);
@@ -14,6 +22,15 @@ export function Home() {
         <h1 className="text-3xl font-semibold tracking-tight">Jissen</h1>
         <p className="text-muted-foreground">The operating system for your trading business.</p>
       </header>
+      <button
+        type="button"
+        onClick={openPalette}
+        className="flex h-11 w-full max-w-md items-center gap-2 rounded-lg border bg-card px-3 text-left text-muted-foreground shadow-xs outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <Search aria-hidden="true" className="size-4" />
+        <span className="flex-1">Search apps</span>
+        <kbd className="rounded border px-1.5 text-xs">{shortcutHint()}</kbd>
+      </button>
       {shortcuts.length > 0 ? (
         <nav aria-label="Home shortcuts">
           <ul className="grid grid-cols-3 gap-6 sm:grid-cols-5">
