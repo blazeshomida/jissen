@@ -11,7 +11,7 @@ export function Home() {
     .filter((app) => app !== undefined);
 
   return (
-    <main className="mx-auto grid min-h-svh max-w-3xl content-start gap-8 p-8 pt-[15svh] max-md:pb-32">
+    <main className="mx-auto grid min-h-svh max-w-3xl content-start gap-8 p-8 pt-[15svh] max-md:px-6 max-md:pb-32">
       <header className="grid gap-1">
         <h1 className="text-large-title">Jissen</h1>
         <p className="text-muted-foreground">The operating system for your trading business.</p>
@@ -19,17 +19,18 @@ export function Home() {
       <SearchButton variant="field" className="w-full max-w-md max-md:hidden" />
       {shortcuts.length > 0 ? (
         <nav aria-label="Home shortcuts">
-          <ul className="grid grid-cols-3 gap-6 sm:grid-cols-5">
+          {/* Phones use the iOS home screen grid: four columns of 60pt icons. */}
+          <ul className="grid grid-cols-4 gap-x-4 gap-y-6 md:grid-cols-5 md:gap-6">
             {shortcuts.map((app) => (
               <li key={app.id}>
                 <Link
                   to={app.to}
-                  className="group grid justify-items-center gap-2 rounded-xl p-2 text-center text-footnote outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="group grid justify-items-center gap-2 rounded-xl p-1 text-center text-footnote outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:p-2"
                 >
-                  <span className="grid size-16 place-items-center rounded-2xl border bg-card shadow-xs transition-colors group-hover:bg-muted">
+                  <span className="grid size-15 place-items-center rounded-2xl border bg-card shadow-xs transition-colors group-hover:bg-muted md:size-16">
                     <app.icon aria-hidden="true" className="size-7" />
                   </span>
-                  {app.label}
+                  <span className="w-full truncate">{app.label}</span>
                 </Link>
               </li>
             ))}

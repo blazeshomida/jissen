@@ -70,3 +70,15 @@ test("invalid stored shortcuts fall back to defaults, and reset restores them", 
   await page.goto("/");
   await expect(shortcuts.getByRole("link", { name: "Settings" })).toBeVisible();
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("lays Home shortcuts out in four columns", async ({ page }) => {
+    await page.goto("/");
+
+    const grid = page.getByRole("navigation", { name: "Home shortcuts" }).getByRole("list");
+    // Four track sizes, such as "73.5px 73.5px 73.5px 73.5px".
+    await expect(grid).toHaveCSS("grid-template-columns", /^\S+ \S+ \S+ \S+$/);
+  });
+});

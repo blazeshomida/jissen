@@ -17,6 +17,7 @@ From Apple's Human Interface Guidelines (Search fields, updated June 8, 2026; To
 
 - Below the `md` breakpoint (768 px):
   - Home has a floating search bar at the bottom, inside the safe area, in `material-translucent`. The top search field is hidden.
+  - Home shortcuts sit in four columns of 60pt icons, like the iOS Home Screen, with 24px side margins. From `md` the grid has five columns of 64px icons.
   - The command palette is a sheet at the bottom with the field last, kept above the on-screen keyboard. iOS Safari overlays the keyboard, so the palette reads the `visualViewport` inset; browsers that honor `interactive-widget=resizes-content` resize the page instead. The viewport also sets `viewport-fit=cover` for safe-area insets.
   - Stack screens have a sticky bar: a 44 px round Back link (named "Back to <parent>"), the title centered as the screen's `h1`, and a trailing capsule with a search button. A background fade keeps the bar legible over scrolled content.
 - From `md` up, the header stays a desktop toolbar: Up link with the parent's name, large title, and a search field with the shortcut on the trailing side. The palette stays a dialog near the top.
