@@ -14,11 +14,9 @@ import {
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 import { type Command as PaletteCommand, buildCommands, filterCommands } from "./commands";
-import { layoutHome } from "./dock";
 import { addShortcut, moveShortcut, removeShortcut } from "./homeShortcuts";
 import { takeReturnFocus, usePaletteControls } from "./paletteControls";
-import { apps, dockStore, findApp, homeShortcutsStore } from "./registry";
-import { useDockLimit } from "./useDockLimit";
+import { apps, findApp, homeShortcutsStore } from "./registry";
 import { usePersistedStore } from "./usePersistedStore";
 
 declare module "react" {
@@ -29,7 +27,7 @@ declare module "react" {
   }
 }
 
-const groups = ["Apps", "Home", "Dock"] as const;
+const groups = ["Apps", "Home"] as const;
 
 /** Section headers with a hairline under them, like iOS search results. */
 const sectionHeader =
@@ -148,9 +146,7 @@ function PaletteContent({
 
   // Filtering stays in plain TypeScript (word-prefix matching, shared with tests),
   // so cmdk only renders and handles keyboard selection.
-  const dock = usePersistedStore(dockStore);
-  const dockLimit = useDockLimit();
-  const results = filterCommands(buildCommands(apps, shortcuts, dock, dockLimit), query);
+  const results = filterCommands(buildCommands(apps, shortcuts), query);
   // Once there is a query, the best match leads as the top hit, like Spotlight.
   const topHit = query.trim() === "" ? undefined : results[0];
   const rest = results.filter((command) => command !== topHit);
@@ -172,28 +168,12 @@ function PaletteContent({
       }
       case "add":
         homeShortcutsStore.set(addShortcut(shortcuts, action.appId));
-        dockStore.set(removeShortcut(dock, action.appId));
         return;
       case "remove":
         homeShortcutsStore.set(removeShortcut(shortcuts, action.appId));
         return;
       case "move":
         homeShortcutsStore.set(moveShortcut(shortcuts, action.appId, action.offset));
-        return;
-      // An app moves between the Home grid and the dock, never sits in both.
-      case "dock": {
-        // Apps past this screen's limit show in the grid; keep them there.
-        const { grid } = layoutHome(shortcuts, dock, dockLimit);
-        dockStore.set(addShortcut(dock.slice(0, dockLimit), action.appId));
-        homeShortcutsStore.set(removeShortcut(grid, action.appId));
-        return;
-      }
-      case "undock":
-        dockStore.set(removeShortcut(dock, action.appId));
-        homeShortcutsStore.set(addShortcut(shortcuts, action.appId));
-        return;
-      case "moveInDock":
-        dockStore.set(moveShortcut(dock, action.appId, action.offset));
         return;
     }
   }

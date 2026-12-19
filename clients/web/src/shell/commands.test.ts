@@ -25,35 +25,6 @@ describe("buildCommands", () => {
   });
 });
 
-describe("dock commands", () => {
-  it("offers Add to Dock while there is room, and Dock actions for docked apps", () => {
-    const commands = buildCommands(apps, ["settings"], ["accounts"], 2);
-    expect(labels(commands).filter((label) => label.includes("Dock"))).toEqual([
-      "Add Settings to Dock",
-      "Remove Accounts from Dock",
-      "Add Journal to Dock",
-    ]);
-    // A docked app is not in the grid, so it gets no Home commands.
-    expect(labels(commands)).not.toContain("Add Accounts to Home");
-  });
-
-  it("stops offering Add to Dock when the dock is full", () => {
-    const commands = buildCommands(apps, [], ["accounts", "journal"], 2);
-    expect(labels(commands).filter((label) => label.includes("Dock"))).toEqual([
-      "Remove Accounts from Dock",
-      "Move Accounts right in Dock",
-      "Remove Journal from Dock",
-      "Move Journal left in Dock",
-    ]);
-  });
-
-  it("treats apps past the limit as grid apps", () => {
-    const commands = buildCommands(apps, ["settings"], ["accounts", "journal"], 1);
-    expect(labels(commands)).toContain("Add Journal to Home");
-    expect(labels(commands)).not.toContain("Remove Journal from Dock");
-  });
-});
-
 describe("filterCommands", () => {
   const commands = buildCommands(apps, ["settings"]);
 

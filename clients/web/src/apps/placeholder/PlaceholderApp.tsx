@@ -10,7 +10,7 @@ import { findApp } from "@/shell/registry";
 import { ScreenHeader } from "@/shell/ScreenHeader";
 
 /**
- * A mock app with nothing in it yet. It gives Home, search and the dock more
+ * A mock app with nothing in it yet. It gives Home and search more
  * than two apps to lay out while the real apps are built.
  */
 export function PlaceholderApp({ appId }: { appId: AppId }) {
