@@ -117,7 +117,10 @@ export function CommandPalette() {
         // it doesn't jump as results filter. Phones: a full-screen sheet on the
         // page background (black in dark mode), filling only the visible viewport.
         // A flex column, so the results list is the only thing that scrolls.
-        className="flex h-96 flex-col overflow-hidden rounded-[2rem] p-0 max-md:top-[var(--viewport-top,0px)] max-md:left-0 max-md:h-[var(--viewport-height,100dvh)] max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:bg-background max-md:shadow-none max-md:ring-0 md:material-translucent md:max-w-xl max-md:data-open:zoom-in-100"
+        // No open or close animation on phones: a scroll container created inside
+        // an animating (transformed) layer is not always scrollable on iOS until
+        // the next relayout.
+        className="flex h-96 flex-col overflow-hidden rounded-[2rem] p-0 max-md:top-[var(--viewport-top,0px)] max-md:left-0 max-md:h-[var(--viewport-height,100dvh)] max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:bg-background max-md:shadow-none max-md:ring-0 md:material-translucent md:max-w-xl max-md:data-open:animate-none! max-md:data-closed:animate-none!"
       >
         <DialogTitle className="sr-only">Search apps and commands</DialogTitle>
         <PaletteContent
