@@ -44,9 +44,9 @@ export function Home() {
           </EmptyHeader>
         </Empty>
       )}
-      {/* Phones search from the bottom, like iOS Settings: within thumb reach. */}
-      <div className="fixed inset-x-0 bottom-0 z-10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden">
-        <SearchButton variant="bar" className="w-full" />
+      {/* Phones search from a small pill at the bottom, like the iOS Home Screen. */}
+      <div className="fixed inset-x-0 bottom-0 z-10 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden">
+        <SearchButton variant="pill" />
       </div>
     </main>
   );

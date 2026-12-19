@@ -21,26 +21,31 @@ import { usePersistedStore } from "./usePersistedStore";
 
 declare module "react" {
   interface CSSProperties {
-    /** Set on the palette for its phone sheet position; see useKeyboardInset. */
-    "--keyboard-inset"?: string;
+    /** The visible viewport, for the phone sheet; see useVisibleViewport. */
+    "--viewport-top"?: string;
+    "--viewport-height"?: string;
   }
 }
 
 const groups = ["Apps", "Home"] as const;
 
+/** Section headers with a hairline under them, like iOS search results. */
+const sectionHeader =
+  "**:[[cmdk-group-heading]]:mb-1 **:[[cmdk-group-heading]]:border-b **:[[cmdk-group-heading]]:border-border **:[[cmdk-group-heading]]:text-subheadline **:[[cmdk-group-heading]]:font-semibold";
+
 /**
- * How far the on-screen keyboard covers the bottom of the layout viewport, so the
- * phone sheet can sit just above it. iOS Safari overlays the keyboard instead of
- * resizing the page; browsers that honor `interactive-widget=resizes-content`
- * report 0 here.
+ * The part of the page the person can see. iOS Safari draws the keyboard over
+ * the page and may scroll the page to show the focused field, so a sheet pinned
+ * to the layout viewport would run under the keyboard or off the top. The phone
+ * sheet follows the visible viewport instead.
  */
-function useKeyboardInset(active: boolean) {
-  const [inset, setInset] = useState(0);
+function useVisibleViewport(active: boolean) {
+  const [box, setBox] = useState<{ top: number; height: number } | null>(null);
   useEffect(() => {
     const viewport = active ? globalThis.visualViewport : undefined;
     function update() {
       if (viewport) {
-        setInset(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop));
+        setBox({ top: viewport.offsetTop, height: viewport.height });
       }
     }
     update();
@@ -49,10 +54,10 @@ function useKeyboardInset(active: boolean) {
     return () => {
       viewport?.removeEventListener("resize", update);
       viewport?.removeEventListener("scroll", update);
-      setInset(0);
+      setBox(null);
     };
   }, [active]);
-  return inset;
+  return box;
 }
 
 export function CommandPalette() {
@@ -60,7 +65,7 @@ export function CommandPalette() {
   const { closePalette } = usePaletteControls();
   const navigatedRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const keyboardInset = useKeyboardInset(palette === true);
+  const viewport = useVisibleViewport(palette === true);
 
   return (
     <Dialog
@@ -81,11 +86,16 @@ export function CommandPalette() {
           }
           return takeReturnFocus() ?? true;
         }}
-        style={{ "--keyboard-inset": `${keyboardInset}px` }}
+        style={
+          viewport
+            ? { "--viewport-top": `${viewport.top}px`, "--viewport-height": `${viewport.height}px` }
+            : undefined
+        }
         // Larger screens: a translucent dialog in the center, at a fixed height so
-        // it doesn't jump as results filter. Phones: a full-screen search sheet,
-        // like iOS search, ending above the keyboard.
-        className="h-96 overflow-hidden rounded-[2rem] p-0 max-md:top-0 max-md:right-0 max-md:bottom-(--keyboard-inset) max-md:left-0 max-md:h-auto max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:bg-background max-md:shadow-none max-md:ring-0 md:material-translucent md:max-w-xl max-md:data-open:zoom-in-100 max-md:data-open:slide-in-from-bottom-8"
+        // it doesn't jump as results filter. Phones: a full-screen translucent
+        // sheet over the page, like Spotlight, filling only the visible viewport.
+        // A flex column, so the results list is the only thing that scrolls.
+        className="material-translucent flex h-96 flex-col overflow-hidden rounded-[2rem] p-0 max-md:top-[var(--viewport-top,0px)] max-md:left-0 max-md:h-[var(--viewport-height,100dvh)] max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:shadow-none max-md:ring-0 md:max-w-xl max-md:data-open:zoom-in-100 max-md:data-open:slide-in-from-bottom-8"
       >
         <DialogTitle className="sr-only">Search apps and commands</DialogTitle>
         <PaletteContent
@@ -114,6 +124,9 @@ function PaletteContent({
   // Filtering stays in plain TypeScript (word-prefix matching, shared with tests),
   // so cmdk only renders and handles keyboard selection.
   const results = filterCommands(buildCommands(apps, shortcuts), query);
+  // Once there is a query, the best match leads as the top hit, like Spotlight.
+  const topHit = query.trim() === "" ? undefined : results[0];
+  const rest = results.filter((command) => command !== topHit);
 
   function run(command: PaletteCommand) {
     const { action } = command;
@@ -147,9 +160,10 @@ function PaletteContent({
       label="Search apps and commands"
       shouldFilter={false}
       loop
-      // Phones put the field at the bottom, in the same place as the search bar
-      // that opened it, with a close button beside it.
-      className="bg-transparent max-md:flex-col-reverse max-md:rounded-none max-md:px-4 max-md:pt-[max(0.5rem,env(safe-area-inset-top))] max-md:pb-[max(1rem,env(safe-area-inset-bottom))]"
+      // Phones put the field at the top, like Spotlight, with a close button
+      // beside it. iOS floats its form toolbar over whatever sits just above the
+      // keyboard, so nothing important goes there.
+      className="min-h-0 flex-1 bg-transparent max-md:rounded-none max-md:px-4 max-md:pt-[max(0.5rem,env(safe-area-inset-top))] max-md:pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
@@ -173,15 +187,23 @@ function PaletteContent({
           <X aria-hidden="true" className="size-5" />
         </DialogClose>
       </div>
-      <CommandList aria-label="Results" className="max-h-none min-h-0 flex-1">
+      <CommandList
+        aria-label="Results"
+        className="max-h-none min-h-0 flex-1 overscroll-contain max-md:pb-16"
+      >
         <CommandEmpty>No results</CommandEmpty>
+        {topHit ? (
+          <CommandGroup heading="Top hit" className="**:[[cmdk-group-heading]]:sr-only">
+            <TopHit command={topHit} onSelect={() => run(topHit)} />
+          </CommandGroup>
+        ) : null}
         {groups.map((group) => {
-          const items = results.filter((command) => command.group === group);
+          const items = rest.filter((command) => command.group === group);
           if (items.length === 0) {
             return null;
           }
           return (
-            <CommandGroup key={group} heading={group}>
+            <CommandGroup key={group} heading={group} className={sectionHeader}>
               {items.map((command) => {
                 const app = findApp(command.action.appId);
                 return (
@@ -196,5 +218,25 @@ function PaletteContent({
         })}
       </CommandList>
     </Command>
+  );
+}
+
+/** The best match, as a larger row with the app's icon and what it does. */
+function TopHit({ command, onSelect }: { command: PaletteCommand; onSelect: () => void }) {
+  const app = findApp(command.action.appId);
+  return (
+    <CommandItem value={command.id} onSelect={onSelect} className="min-h-16 gap-3 rounded-[1.5rem]">
+      {app ? (
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted">
+          <app.icon aria-hidden="true" className="size-5" />
+        </span>
+      ) : null}
+      <span className="grid min-w-0">
+        <span className="truncate text-headline">{command.label}</span>
+        <span className="text-subheadline font-normal text-muted-foreground">
+          {command.group === "Apps" ? "App" : "Home Screen"}
+        </span>
+      </span>
+    </CommandItem>
   );
 }

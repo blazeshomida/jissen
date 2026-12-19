@@ -133,6 +133,40 @@ test.describe("on a phone", () => {
   });
 });
 
+test.describe("on a short phone screen, as with the keyboard up", () => {
+  test.use({ viewport: { width: 390, height: 360 } });
+
+  test("only the results scroll, inside the sheet", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Search apps" }).click();
+    await expect(search(page)).toBeFocused();
+    await expect
+      .poll(() => palette(page).boundingBox())
+      .toMatchObject({ x: 0, y: 0, width: 390, height: 360 });
+
+    const results = page.getByRole("listbox", { name: "Suggestions" });
+    const sheet = await palette(page).boundingBox();
+    const list = await results.boundingBox();
+    expect(list!.y + list!.height).toBeLessThanOrEqual(sheet!.y + sheet!.height);
+    await expect(results).toHaveCSS("overscroll-behavior-y", "contain");
+
+    await results.hover();
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => results.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    await expect(search(page)).toBeInViewport();
+    expect(await page.evaluate("window.scrollY")).toBe(0);
+  });
+
+  test("a query puts the best match first as the top hit", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Search apps" }).click();
+    await search(page).fill("sett");
+    const topHit = page.getByRole("group", { name: "Top hit" }).getByRole("option");
+    await expect(topHit).toHaveText(/Settings/);
+    await expect(topHit).toHaveAttribute("aria-selected", "true");
+  });
+});
+
 test.describe("on a touch screen", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 

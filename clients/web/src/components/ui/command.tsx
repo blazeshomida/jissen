@@ -12,8 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { InputGroup, InputGroupAddon } from "@/components/ui/input-group";
 
-// Nested corners: the field is the same 48px pill as the phone search bar
-// (24px radius), and the palette pads it by 8px, so the palette's radius is
+// Nested corners: the field is a 48px pill (24px radius), and the palette pads it by 8px, so the palette's radius is
 // 24 + 8 = 32px. Rows share the 8px inset and are 44px pills (22px radius).
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (

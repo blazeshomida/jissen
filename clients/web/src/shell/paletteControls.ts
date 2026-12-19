@@ -36,7 +36,19 @@ function holdKeyboardForPalette() {
     "position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none";
   document.body.append(standIn);
   standIn.focus({ preventScroll: true });
-  setTimeout(() => standIn.remove(), 1000);
+  // Remove it as soon as the real field takes focus: while two fields exist,
+  // iOS shows previous and next arrows above the keyboard.
+  const remove = () => {
+    document.removeEventListener("focusin", onFocusIn);
+    standIn.remove();
+  };
+  const onFocusIn = (event: FocusEvent) => {
+    if (event.target !== standIn) {
+      remove();
+    }
+  };
+  document.addEventListener("focusin", onFocusIn);
+  setTimeout(remove, 1000);
 }
 
 /** The element to refocus when the palette closes without navigating. */
