@@ -4,11 +4,13 @@
 
 A unified workspace for trading research, accounts, execution, journaling and analysis. The name is a provisional working identity.
 
+Design is mobile-first: the smallest screen sets what each view must show, and larger screens add density and pro tools such as charts, grids and node editors.
+
 ## Repository
 
 | Path | Purpose | Status |
 | --- | --- | --- |
-| [`clients/web/`](clients/web/README.md) | Desktop-first web client (React, Vite+, TanStack Router) | Mocked shell in progress |
+| [`clients/web/`](clients/web/README.md) | Web client, designed mobile-first (React, Vite+, TanStack Router) | Mocked shell in progress |
 | `clients/native/` | Mobile app (Expo) | Planned |
 | [`server/`](server/README.md) | Rust operational backend | Planned |
 | [`docs/`](docs/README.md) | Technical decisions | Active |

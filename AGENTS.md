@@ -4,7 +4,7 @@
 
 Jissen is a trading business platform. This repository holds its clients, its server and technical decisions.
 
-- `clients/web/` is the desktop-first web client. See [`clients/web/AGENTS.md`](clients/web/AGENTS.md).
+- `clients/web/` is the web client. Design it mobile-first: start from the smallest screen, decide what really matters there, then add density and pro tools as space grows. See [`clients/web/AGENTS.md`](clients/web/AGENTS.md).
 - `clients/native/` will hold a future Expo mobile app. Do not create it without a scoped decision.
 - `server/` will hold the Rust operational backend. Only a README exists until the first endpoint is scoped.
 - `docs/decisions/` records settled technical choices. Product direction lives in the owner's Notion workspace; implementation lives in GitHub issues and pull requests.

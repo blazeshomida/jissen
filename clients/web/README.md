@@ -1,6 +1,6 @@
 # Jissen — web client
 
-The desktop-first web client. The first milestone is a mocked shell: a Home launcher, a command palette, Settings and one mock application, with no server or real data.
+The web client, designed mobile-first: each screen starts from the smallest viewport, where space forces a decision about what really matters, and gains density and pro tools on larger screens. The first milestone is a mocked shell: a Home launcher, a command palette, Settings and one mock application, with no server or real data.
 
 ## Local development
 

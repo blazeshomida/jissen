@@ -4,7 +4,7 @@
 
 ## Decision
 
-Build the desktop pro client as `clients/web` with React, Vite+, TanStack Router, Tailwind CSS and shadcn/ui on Base UI, carrying over the toolchain from UI Lab. Add an Expo app in `clients/native` later for mobile monitoring and account actions.
+Build the web client, including the pro tools, as `clients/web` with React, Vite+, TanStack Router, Tailwind CSS and shadcn/ui on Base UI, carrying over the toolchain from UI Lab. Add an Expo app in `clients/native` later for mobile monitoring and account actions.
 
 ## Reasons
 
@@ -13,6 +13,8 @@ Build the desktop pro client as `clients/web` with React, Vite+, TanStack Router
 - The UI Lab toolchain is already proven with strict TypeScript, linting, tests and CI.
 
 ## Consequences
+
+- Web-first is about platform, not screen size: the web client is designed mobile-first and scales up to desktop.
 
 - Web and native UI are separate implementations. They share design intent and plain TypeScript: app registry, domain types, validation and the API client.
 - Shared modules must not import TanStack Router or the DOM.
