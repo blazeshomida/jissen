@@ -25,8 +25,7 @@ let returnFocus: HTMLElement | null = null;
  * iOS keeps the keyboard up when focus moves from one field to another.
  */
 function holdKeyboardForPalette() {
-  // Experiment: helper off, to test whether it breaks first-open scrolling.
-  if (globalThis.matchMedia !== undefined) {
+  if (!globalThis.matchMedia?.("(pointer: coarse)").matches) {
     return;
   }
   const standIn = document.createElement("input");
