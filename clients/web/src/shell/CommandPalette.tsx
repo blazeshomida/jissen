@@ -1,6 +1,8 @@
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -9,7 +11,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 import { type Command as PaletteCommand, buildCommands, filterCommands } from "./commands";
 import { addShortcut, moveShortcut, removeShortcut } from "./homeShortcuts";
@@ -80,9 +82,10 @@ export function CommandPalette() {
           return takeReturnFocus() ?? true;
         }}
         style={{ "--keyboard-inset": `${keyboardInset}px` }}
-        // Phones: a sheet at the bottom with the field last, above the keyboard,
-        // like iOS search. Larger screens: a dialog near the top.
-        className="material-translucent top-auto bottom-[calc(var(--keyboard-inset)+max(0.75rem,env(safe-area-inset-bottom)))] max-h-[min(32rem,calc(100svh-var(--keyboard-inset)-6rem))] translate-y-0 overflow-hidden p-0 sm:max-w-xl md:top-[12svh] md:bottom-auto md:max-h-none data-open:slide-in-from-bottom-4 md:data-open:slide-in-from-bottom-0"
+        // Larger screens: a translucent dialog in the center, at a fixed height so
+        // it doesn't jump as results filter. Phones: a full-screen search sheet,
+        // like iOS search, ending above the keyboard.
+        className="h-96 overflow-hidden rounded-[2rem] p-0 max-md:top-0 max-md:right-0 max-md:bottom-(--keyboard-inset) max-md:left-0 max-md:h-auto max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:bg-background max-md:shadow-none max-md:ring-0 md:material-translucent md:max-w-xl max-md:data-open:zoom-in-100 max-md:data-open:slide-in-from-bottom-8"
       >
         <DialogTitle className="sr-only">Search apps and commands</DialogTitle>
         <PaletteContent
@@ -144,15 +147,33 @@ function PaletteContent({
       label="Search apps and commands"
       shouldFilter={false}
       loop
-      className="bg-transparent max-md:flex-col-reverse"
+      // Phones put the field at the bottom, in the same place as the search bar
+      // that opened it, with a close button beside it.
+      className="bg-transparent max-md:flex-col-reverse max-md:rounded-none max-md:px-4 max-md:pt-[max(0.5rem,env(safe-area-inset-top))] max-md:pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
-      <CommandInput
-        ref={inputRef}
-        placeholder="Search apps and commands"
-        value={query}
-        onValueChange={setQuery}
-      />
-      <CommandList aria-label="Results">
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <CommandInput
+            ref={inputRef}
+            placeholder="Search apps and commands"
+            value={query}
+            onValueChange={setQuery}
+          />
+        </div>
+        <DialogClose
+          render={
+            <Button
+              variant="secondary"
+              size="icon-lg"
+              className="size-12 shrink-0 rounded-full md:hidden"
+              aria-label="Close search"
+            />
+          }
+        >
+          <X aria-hidden="true" className="size-5" />
+        </DialogClose>
+      </div>
+      <CommandList aria-label="Results" className="max-h-none min-h-0 flex-1">
         <CommandEmpty>No results</CommandEmpty>
         {groups.map((group) => {
           const items = results.filter((command) => command.group === group);

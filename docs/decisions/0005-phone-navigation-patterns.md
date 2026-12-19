@@ -18,9 +18,11 @@ From Apple's Human Interface Guidelines (Search fields, updated June 8, 2026; To
 - Below the `md` breakpoint (768 px):
   - Home has a floating search bar at the bottom, inside the safe area, in `material-translucent`. The top search field is hidden.
   - Home shortcuts sit in four columns of 60pt icons, like the iOS Home Screen, with 24px side margins. From `md` the grid has five columns of 64px icons.
-  - The command palette is a sheet at the bottom with the field last, kept above the on-screen keyboard. iOS Safari overlays the keyboard, so the palette reads the `visualViewport` inset; browsers that honor `interactive-widget=resizes-content` resize the page instead. The viewport also sets `viewport-fit=cover` for safe-area insets.
+  - Search opens as a full-screen sheet, not a floating palette: results fill the screen, and the field sits at the bottom, where the search bar was, with a round close button beside it. The sheet ends above the on-screen keyboard. iOS Safari overlays the keyboard, so the palette reads the `visualViewport` inset; browsers that honor `interactive-widget=resizes-content` resize the page instead. The viewport also sets `viewport-fit=cover` for safe-area insets.
   - Stack screens have a sticky bar: a 44 px round Back link (named "Back to <parent>"), the title centered as the screen's `h1`, and a trailing capsule with a search button. A background fade keeps the bar legible over scrolled content.
-- From `md` up, the header stays a desktop toolbar: Up link with the parent's name, large title, and a search field with the shortcut on the trailing side. The palette stays a dialog near the top.
+- From `md` up, the header stays a desktop toolbar: Up link with the parent's name, large title, and a search field with the shortcut on the trailing side. The palette is a centered translucent dialog at a fixed height, so it doesn't jump while results filter.
+- **Search field and nested corners.** The search field inside the palette is the same 48px pill as the phone search bar. The palette pads it by 8px, so its radius is 24 + 8 = 32px. Result rows share that inset and are 44px pills.
+- **Focus on tap.** Any search entry point focuses the search field. iOS raises the keyboard only for a focus made during the tap, but the field mounts after the URL changes, so on touch screens a hidden stand-in field takes focus during the tap and hands it to the real field.
 - `cn` registers the iOS text style tokens as font sizes (`src/lib/utils.ts`, mapped from the `cn` import in `tsconfig.app.json`), so a text color next to a token no longer drops the token.
 
 ## Checked against tab bars, sidebars and split views

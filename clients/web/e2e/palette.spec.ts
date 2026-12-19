@@ -104,12 +104,19 @@ test("opening the app already on screen closes the palette and keeps focus", asy
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("the bottom search bar opens the palette", async ({ page }) => {
+  test("the bottom search bar opens a full-screen search sheet", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Search apps" }).click();
     await expect(palette(page)).toBeVisible();
     await expect(search(page)).toBeFocused();
+    await expect
+      .poll(() => palette(page).boundingBox())
+      .toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
 
+    await page.getByRole("button", { name: "Close search" }).click();
+    await expect(palette(page)).toBeHidden();
+
+    await page.getByRole("button", { name: "Search apps" }).click();
     await search(page).fill("acc");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { level: 1, name: "Accounts" })).toBeFocused();
@@ -124,4 +131,27 @@ test.describe("on a phone", () => {
     await page.getByRole("link", { name: "Back to Home" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Jissen" })).toBeVisible();
   });
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("tapping search focuses the search field", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Search apps" }).tap();
+    await expect(search(page)).toBeFocused();
+    await page.getByRole("button", { name: "Close search" }).tap();
+    await expect(palette(page)).toBeHidden();
+
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "Search apps" }).tap();
+    await expect(search(page)).toBeFocused();
+  });
+});
+
+test("clicking the toolbar search field focuses the search field", async ({ page }) => {
+  await page.goto("/settings");
+  await page.getByRole("button", { name: /^Search apps/ }).click();
+  await expect(palette(page)).toBeVisible();
+  await expect(search(page)).toBeFocused();
 });
