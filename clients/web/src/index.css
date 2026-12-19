@@ -358,7 +358,8 @@
  * People who ask for less transparency or more contrast get the solid popover.
  */
 @utility material-translucent {
-  background-color: color-mix(in oklab, var(--popover) 70%, transparent);
+  /* !important beats the bg-popover that shadcn surfaces already carry. */
+  background-color: color-mix(in oklab, var(--popover) 70%, transparent) !important;
   &::before {
     content: "";
     position: absolute;
@@ -369,7 +370,7 @@
     backdrop-filter: blur(40px) saturate(150%);
   }
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    background-color: var(--popover);
+    background-color: var(--popover) !important;
     &::before {
       content: none;
     }
