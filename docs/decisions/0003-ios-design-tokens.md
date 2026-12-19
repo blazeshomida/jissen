@@ -18,4 +18,4 @@
 
 ## Not in this decision
 
-Liquid Glass materials, iOS corner radii and spacing, following the iPhone text size setting (`-apple-system-body`), and a red-up color option.
+Liquid Glass materials, iOS corner radii and spacing (see [0004](0004-shadcn-luma-style.md) for the shadcn Luma style), following the iPhone text size setting (`-apple-system-body`), and a red-up color option.

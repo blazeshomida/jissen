@@ -349,6 +349,34 @@
   }
 }
 
+/*
+ * Translucent material for floating surfaces (command palette, and later sheets and
+ * the floating search bar). It is shadcn's translucent menu recipe (popover at 70%
+ * with a blurred, saturated backdrop), the web stand-in for Apple's standard
+ * materials. The blur sits on a pseudo-element so it doesn't trap fixed descendants;
+ * the element must be positioned (fixed, absolute or relative).
+ * People who ask for less transparency or more contrast get the solid popover.
+ */
+@utility material-translucent {
+  /* !important beats the bg-popover that shadcn surfaces already carry. */
+  background-color: color-mix(in oklab, var(--popover) 70%, transparent) !important;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    backdrop-filter: blur(40px) saturate(150%);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background-color: var(--popover) !important;
+    &::before {
+      content: none;
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

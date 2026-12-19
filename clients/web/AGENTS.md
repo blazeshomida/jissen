@@ -7,7 +7,7 @@ Read the [root instructions](../AGENTS.md) first.
 - `src/router.tsx` owns code-based TanStack Router route definitions. TanStack Router is the routing authority.
 - `src/apps/` holds one folder per application (Home, Settings, Accounts and later others). Apps own their screens, local state and fixtures.
 - `src/shell/appCatalog.ts` holds app identity (id, label, keywords, entry path) as plain TypeScript for reuse by a future native client. `src/shell/registry.ts` adds web-only icons and checks each path against the route tree at compile time. The registry points at routes; it never defines them.
-- `src/index.css` and `components.json` own Tailwind and the shadcn theme (`base-vega`, Base UI primitives).
+- `src/index.css` and `components.json` own Tailwind and the shadcn theme (`base-luma`, Base UI primitives; see [decision 0004](../../docs/decisions/0004-shadcn-luma-style.md)).
 - `src/components/ui/` holds shadcn components added with `pnpm exec shadcn add <name>`. Keep them close to what the CLI writes so `shadcn add --diff` stays readable; a lint override in `tooling/lint.ts` covers their upstream patterns.
 
 ## UI components
