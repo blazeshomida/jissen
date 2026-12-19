@@ -19,7 +19,7 @@ export function Home() {
   return (
     <main className="mx-auto grid min-h-svh max-w-3xl content-start gap-8 p-8 pt-[15svh]">
       <header className="grid gap-1">
-        <h1 className="text-3xl font-semibold tracking-tight">Jissen</h1>
+        <h1 className="text-large-title">Jissen</h1>
         <p className="text-muted-foreground">The operating system for your trading business.</p>
       </header>
       <button
@@ -29,7 +29,7 @@ export function Home() {
       >
         <Search aria-hidden="true" className="size-4" />
         <span className="flex-1">Search apps</span>
-        <kbd className="rounded border px-1.5 text-xs">{shortcutHint()}</kbd>
+        <kbd className="rounded border px-1.5 text-caption-1">{shortcutHint()}</kbd>
       </button>
       {shortcuts.length > 0 ? (
         <nav aria-label="Home shortcuts">
@@ -38,7 +38,7 @@ export function Home() {
               <li key={app.id}>
                 <Link
                   to={app.to}
-                  className="group grid justify-items-center gap-2 rounded-xl p-2 text-center text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="group grid justify-items-center gap-2 rounded-xl p-2 text-center text-footnote outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span className="grid size-16 place-items-center rounded-2xl border bg-card shadow-xs transition-colors group-hover:bg-muted">
                     <app.icon aria-hidden="true" className="size-7" />

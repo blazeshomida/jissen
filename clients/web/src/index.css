@@ -1,13 +1,141 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/inter/opsz.css";
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
+/*
+ * Type scale: the iOS text styles at their default Dynamic Type sizes, in rem so
+ * browser zoom and font size settings scale them. From the lg breakpoint the same
+ * tokens switch to the macOS sizes for denser desktop screens.
+ *
+ * Fonts: Apple devices draw SF through the system font keywords. SF itself is
+ * licensed for mock-ups only, so it is never bundled; other devices use Inter.
+ */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif;
   --font-heading: var(--font-sans);
-  --font-sans: "Inter Variable", sans-serif;
+
+  --text-large-title: 2.125rem;
+  --text-large-title--line-height: 2.5625rem;
+  --text-large-title--letter-spacing: 0em;
+  --text-large-title--font-weight: 700;
+  --text-title-1: 1.75rem;
+  --text-title-1--line-height: 2.125rem;
+  --text-title-1--letter-spacing: 0em;
+  --text-title-1--font-weight: 400;
+  --text-title-2: 1.375rem;
+  --text-title-2--line-height: 1.75rem;
+  --text-title-2--letter-spacing: 0em;
+  --text-title-2--font-weight: 400;
+  --text-title-3: 1.25rem;
+  --text-title-3--line-height: 1.5625rem;
+  --text-title-3--letter-spacing: 0em;
+  --text-title-3--font-weight: 400;
+  --text-headline: 1.0625rem;
+  --text-headline--line-height: 1.375rem;
+  --text-headline--letter-spacing: -0.025em;
+  --text-headline--font-weight: 600;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.375rem;
+  --text-body--letter-spacing: -0.025em;
+  --text-body--font-weight: 400;
+  --text-callout: 1rem;
+  --text-callout--line-height: 1.3125rem;
+  --text-callout--letter-spacing: -0.019em;
+  --text-callout--font-weight: 400;
+  --text-subheadline: 0.9375rem;
+  --text-subheadline--line-height: 1.25rem;
+  --text-subheadline--letter-spacing: -0.015em;
+  --text-subheadline--font-weight: 400;
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.125rem;
+  --text-footnote--letter-spacing: -0.006em;
+  --text-footnote--font-weight: 400;
+  --text-caption-1: 0.75rem;
+  --text-caption-1--line-height: 1rem;
+  --text-caption-1--letter-spacing: 0em;
+  --text-caption-1--font-weight: 400;
+  --text-caption-2: 0.6875rem;
+  --text-caption-2--line-height: 0.8125rem;
+  --text-caption-2--letter-spacing: 0.005em;
+  --text-caption-2--font-weight: 400;
+}
+
+@media (width >= 64rem) {
+  :root {
+    --text-large-title: 1.625rem;
+    --text-large-title--line-height: 2rem;
+    --text-title-1: 1.375rem;
+    --text-title-1--line-height: 1.625rem;
+    --text-title-2: 1.0625rem;
+    --text-title-2--line-height: 1.375rem;
+    --text-title-2--letter-spacing: -0.025em;
+    --text-title-3: 0.9375rem;
+    --text-title-3--line-height: 1.25rem;
+    --text-title-3--letter-spacing: -0.015em;
+    --text-headline: 0.8125rem;
+    --text-headline--line-height: 1rem;
+    --text-headline--letter-spacing: -0.006em;
+    --text-headline--font-weight: 700;
+    --text-body: 0.8125rem;
+    --text-body--line-height: 1rem;
+    --text-body--letter-spacing: -0.006em;
+    --text-callout: 0.75rem;
+    --text-callout--line-height: 0.9375rem;
+    --text-callout--letter-spacing: 0em;
+    --text-subheadline: 0.6875rem;
+    --text-subheadline--line-height: 0.875rem;
+    --text-subheadline--letter-spacing: 0.005em;
+    --text-footnote: 0.625rem;
+    --text-footnote--line-height: 0.8125rem;
+    --text-footnote--letter-spacing: 0.012em;
+    --text-caption-1: 0.625rem;
+    --text-caption-1--line-height: 0.8125rem;
+    --text-caption-1--letter-spacing: 0.012em;
+    --text-caption-2: 0.625rem;
+    --text-caption-2--line-height: 0.8125rem;
+    --text-caption-2--letter-spacing: 0.012em;
+  }
+}
+
+@theme inline {
+  --color-red: var(--red);
+  --color-orange: var(--orange);
+  --color-yellow: var(--yellow);
+  --color-green: var(--green);
+  --color-mint: var(--mint);
+  --color-teal: var(--teal);
+  --color-cyan: var(--cyan);
+  --color-blue: var(--blue);
+  --color-indigo: var(--indigo);
+  --color-purple: var(--purple);
+  --color-pink: var(--pink);
+  --color-brown: var(--brown);
+  --color-gray: var(--gray);
+  --color-gray-2: var(--gray-2);
+  --color-gray-3: var(--gray-3);
+  --color-gray-4: var(--gray-4);
+  --color-gray-5: var(--gray-5);
+  --color-gray-6: var(--gray-6);
+  --color-red-text: var(--red-text);
+  --color-orange-text: var(--orange-text);
+  --color-yellow-text: var(--yellow-text);
+  --color-green-text: var(--green-text);
+  --color-mint-text: var(--mint-text);
+  --color-teal-text: var(--teal-text);
+  --color-cyan-text: var(--cyan-text);
+  --color-blue-text: var(--blue-text);
+  --color-indigo-text: var(--indigo-text);
+  --color-purple-text: var(--purple-text);
+  --color-pink-text: var(--pink-text);
+  --color-brown-text: var(--brown-text);
+  --color-link: var(--link);
+  --color-gain: var(--gain);
+  --color-loss: var(--loss);
+  --color-warning: var(--warning);
+  --color-tertiary-foreground: var(--tertiary-foreground);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,73 +176,177 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Colors: the iOS 26 system palette (Apple HIG, Color, June 2025 values) and the
+ * iOS semantic colors, with shadcn's variables pointing at them.
+ *
+ * Fills, icons and chart marks use the default hue. Colored text uses the
+ * `-text` hue: Apple's increased-contrast value, darkened in light mode where
+ * needed to reach WCAG AA (4.5:1) on the grouped background. Secondary label is
+ * darker than Apple's 60% in light mode for the same reason.
+ * src/theme.test.ts checks these pairs.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --red: #ff383c;
+  --orange: #ff8d28;
+  --yellow: #ffcc00;
+  --green: #34c759;
+  --mint: #00c8b3;
+  --teal: #00c3d0;
+  --cyan: #00c0e8;
+  --blue: #0088ff;
+  --indigo: #6155f5;
+  --purple: #cb30e0;
+  --pink: #ff2d55;
+  --brown: #ac7f5e;
+  --gray: #8e8e93;
+  --gray-2: #aeaeb2;
+  --gray-3: #c7c7cc;
+  --gray-4: #d1d1d6;
+  --gray-5: #e5e5ea;
+  --gray-6: #f2f2f7;
+  --red-text: #df0024;
+  --orange-text: #bd4b00;
+  --yellow-text: #9a6300;
+  --green-text: #00812a;
+  --mint-text: #007d6d;
+  --teal-text: #007990;
+  --cyan-text: #0076a6;
+  --blue-text: #1466ec;
+  --indigo-text: #564ade;
+  --purple-text: #b02fc2;
+  --pink-text: #dd0046;
+  --brown-text: #8e664a;
+
+  --background: #f2f2f7;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: var(--blue);
+  --primary-foreground: #ffffff;
+  --secondary: rgb(118 118 128 / 0.12);
+  --secondary-foreground: var(--foreground);
+  --muted: rgb(118 118 128 / 0.12);
+  --muted-foreground: rgb(60 60 67 / 0.75);
+  --tertiary-foreground: rgb(60 60 67 / 0.3);
+  --accent: rgb(118 118 128 / 0.12);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--red-text);
+  --border: rgb(60 60 67 / 0.29);
+  --input: #c6c6c8;
+  --ring: var(--blue);
+  --link: var(--blue-text);
+  --gain: var(--green-text);
+  --loss: var(--red-text);
+  --warning: var(--orange-text);
+  --chart-1: var(--blue);
+  --chart-2: var(--green);
+  --chart-3: var(--orange);
+  --chart-4: var(--purple);
+  --chart-5: var(--teal);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #f2f2f7;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--blue);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(118 118 128 / 0.12);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: rgb(60 60 67 / 0.29);
+  --sidebar-ring: var(--blue);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --red: #ff4245;
+  --orange: #ff9230;
+  --yellow: #ffd600;
+  --green: #30d158;
+  --mint: #00dac3;
+  --teal: #00d2e0;
+  --cyan: #3cd3fe;
+  --blue: #0091ff;
+  --indigo: #6d7cff;
+  --purple: #db34f2;
+  --pink: #ff375f;
+  --brown: #b78a66;
+  --gray: #8e8e93;
+  --gray-2: #636366;
+  --gray-3: #48484a;
+  --gray-4: #3a3a3c;
+  --gray-5: #2c2c2e;
+  --gray-6: #1c1c1e;
+  --red-text: #ff6165;
+  --orange-text: #ffa056;
+  --yellow-text: #fedf43;
+  --green-text: #4ad968;
+  --mint-text: #54dfcb;
+  --teal-text: #3bddec;
+  --cyan-text: #6dd9ff;
+  --blue-text: #5cb8ff;
+  --indigo-text: #a7aaff;
+  --purple-text: #ea8dff;
+  --pink-text: #ff8ac4;
+  --brown-text: #dba679;
+
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #1c1c1e;
+  --popover: #2c2c2e;
+  --secondary: rgb(118 118 128 / 0.24);
+  --muted: rgb(118 118 128 / 0.24);
+  --muted-foreground: rgb(235 235 245 / 0.6);
+  --tertiary-foreground: rgb(235 235 245 / 0.3);
+  --accent: rgb(118 118 128 / 0.24);
+  --border: rgb(84 84 88 / 0.6);
+  --input: #38383a;
+  --sidebar: #1c1c1e;
+  --sidebar-accent: rgb(118 118 128 / 0.24);
+  --sidebar-border: rgb(84 84 88 / 0.6);
+}
+
+@media (prefers-contrast: more) {
+  :root:not(.dark) {
+    --red: #e9152d;
+    --orange: #c55300;
+    --yellow: #a16a00;
+    --green: #008932;
+    --mint: #008575;
+    --teal: #008198;
+    --cyan: #007eae;
+    --blue: #1e6ef4;
+    --indigo: #564ade;
+    --purple: #b02fc2;
+    --pink: #e7124d;
+    --brown: #956d51;
+    --gray: #6c6c70;
+    --gray-2: #8e8e93;
+    --gray-3: #aeaeb2;
+    --gray-4: #bcbcc0;
+    --gray-5: #d8d8dc;
+    --gray-6: #ebebf0;
+  }
+
+  .dark {
+    --red: #ff6165;
+    --orange: #ffa056;
+    --yellow: #fedf43;
+    --green: #4ad968;
+    --mint: #54dfcb;
+    --teal: #3bddec;
+    --cyan: #6dd9ff;
+    --blue: #5cb8ff;
+    --indigo: #a7aaff;
+    --purple: #ea8dff;
+    --pink: #ff8ac4;
+    --brown: #dba679;
+    --gray: #aeaeb2;
+    --gray-2: #7c7c80;
+    --gray-3: #545456;
+    --gray-4: #444446;
+    --gray-5: #363638;
+    --gray-6: #242426;
+  }
 }
 
 @layer base {
@@ -122,7 +354,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-body text-foreground;
   }
   html {
     @apply font-sans;
