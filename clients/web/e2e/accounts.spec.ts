@@ -37,7 +37,7 @@ test("reorders Home shortcuts from the palette", async ({ page }) => {
   await page.goto("/");
   const links = page.getByRole("navigation", { name: "Home shortcuts" }).getByRole("link");
   await expect(links.nth(0)).toHaveText("Accounts");
-  await expect(links.nth(1)).toHaveText("Journal");
+  await expect(links.nth(1)).toHaveText("Strategies");
 
   await page.keyboard.press("Control+K");
   await page
@@ -46,9 +46,9 @@ test("reorders Home shortcuts from the palette", async ({ page }) => {
   await page.keyboard.press("Enter");
   await page.keyboard.press("Escape");
 
-  await expect(links.nth(0)).toHaveText("Journal");
+  await expect(links.nth(0)).toHaveText("Strategies");
   await expect(links.nth(1)).toHaveText("Accounts");
   await page.reload();
-  await expect(links.nth(0)).toHaveText("Journal");
+  await expect(links.nth(0)).toHaveText("Strategies");
   await expect(links.nth(1)).toHaveText("Accounts");
 });

@@ -3,7 +3,7 @@
  * imports, so a future native client can reuse it. Web-only details (icons and
  * route checking) live in `registry.tsx`.
  */
-import { createHomeShortcutsStore } from "./homeShortcuts";
+import { createHomeShortcutsStore, dockKey } from "./homeShortcuts";
 
 export interface AppEntry {
   /** Stable identity, used in stored preferences. Never rename without a migration. */
@@ -92,18 +92,23 @@ export type AppId = (typeof appCatalog)[number]["id"];
 
 export const defaultHomeShortcuts: readonly AppId[] = [
   "accounts",
-  "journal",
   "strategies",
   "research",
-  "markets",
-  "risk",
-  "calendar",
   "payouts",
   "reports",
   "settings",
 ];
 
+/** Apps in the dock by default: the ones a trader opens all day. */
+export const defaultDock: readonly AppId[] = ["markets", "journal", "risk", "calendar"];
+
 export const homeShortcutsStore = createHomeShortcutsStore(
   appCatalog.map((app) => app.id),
   defaultHomeShortcuts,
+);
+
+export const dockStore = createHomeShortcutsStore(
+  appCatalog.map((app) => app.id),
+  defaultDock,
+  dockKey,
 );

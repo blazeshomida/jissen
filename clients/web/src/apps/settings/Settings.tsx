@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { homeShortcutsStore } from "@/shell/registry";
+import { dockStore, homeShortcutsStore } from "@/shell/registry";
 import { ScreenHeader } from "@/shell/ScreenHeader";
 import { type ThemePreference, themePreferences, themeStore } from "@/shell/theme";
 import { usePersistedStore } from "@/shell/usePersistedStore";
@@ -59,13 +59,16 @@ export function Settings() {
           <CardTitle>
             <h2>Home</h2>
           </CardTitle>
-          <CardDescription>Restore the default shortcuts on the Home screen.</CardDescription>
+          <CardDescription>
+            Restore the default apps on the Home screen and in the dock.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Button
             variant="outline"
             onClick={() => {
               homeShortcutsStore.reset();
+              dockStore.reset();
               toast.add({ title: "Home shortcuts restored", type: "success" });
             }}
           >

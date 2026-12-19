@@ -16,7 +16,7 @@ import {
 
 import { type AppEntry, type AppId, appCatalog } from "./appCatalog";
 
-export { defaultHomeShortcuts, homeShortcutsStore } from "./appCatalog";
+export { defaultDock, defaultHomeShortcuts, dockStore, homeShortcutsStore } from "./appCatalog";
 
 type RoutePath = NonNullable<LinkProps["to"]>;
 

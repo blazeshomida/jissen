@@ -35,9 +35,16 @@ export function parseHomeShortcuts(
   return result;
 }
 
-export function createHomeShortcutsStore(knownIds: readonly string[], defaults: readonly string[]) {
+export const dockKey = "jissen.dock.v1";
+
+/** Persists an ordered list of app ids: the Home grid, or the dock. */
+export function createHomeShortcutsStore(
+  knownIds: readonly string[],
+  defaults: readonly string[],
+  key: string = homeShortcutsKey,
+) {
   return createPersistedStore<string[]>({
-    key: homeShortcutsKey,
+    key,
     parse: (raw) => parseHomeShortcuts(raw, knownIds, defaults),
     serialize: (shortcuts): StoredHomeShortcuts => ({ version: 1, shortcuts }),
   });

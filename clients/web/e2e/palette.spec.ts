@@ -63,7 +63,7 @@ test("a palette link opens over the current screen and closes in place", async (
 test("adds and removes Home shortcuts from the palette", async ({ page }) => {
   await page.goto("/");
   const links = page.getByRole("navigation", { name: "Home shortcuts" }).getByRole("link");
-  await expect(links).toHaveCount(10);
+  await expect(links).toHaveCount(6);
   await expect(links.last()).toHaveText("Settings");
 
   await page.keyboard.press("Control+K");
@@ -73,16 +73,16 @@ test("adds and removes Home shortcuts from the palette", async ({ page }) => {
   await expect(page.getByRole("option", { name: "Remove Settings from Home" })).toBeHidden();
   await page.keyboard.press("Escape");
 
-  await expect(links).toHaveCount(9);
+  await expect(links).toHaveCount(5);
   await expect(links.last()).toHaveText("Reports");
   await page.reload();
-  await expect(links).toHaveCount(9);
+  await expect(links).toHaveCount(5);
 
   await page.keyboard.press("Control+K");
   await search(page).fill("add");
   await page.getByRole("option", { name: "Add Settings to Home" }).click();
   await page.keyboard.press("Escape");
-  await expect(links).toHaveCount(10);
+  await expect(links).toHaveCount(6);
   await expect(links.last()).toHaveText("Settings");
 });
 
@@ -197,4 +197,107 @@ test("clicking the toolbar search field focuses the search field", async ({ page
   await page.getByRole("button", { name: /^Search apps/ }).click();
   await expect(palette(page)).toBeVisible();
   await expect(search(page)).toBeFocused();
+});
+
+const dockApps = (page: Page) => page.getByRole("navigation", { name: "Dock" }).getByRole("link");
+const gridApps = (page: Page) =>
+  page.getByRole("navigation", { name: "Home shortcuts" }).getByRole("link");
+
+async function runCommand(page: Page, name: string) {
+  await page.getByRole("button", { name: "Search apps" }).click();
+  await search(page).fill(name);
+  await page.getByRole("option", { name }).click();
+  await page.keyboard.press("Escape");
+  await expect(palette(page)).toBeHidden();
+}
+
+/** Horizontal center of the dock's icons, from the first icon's left to the last's right. */
+async function dockIconsCenter(page: Page) {
+  const first = await dockApps(page).first().boundingBox();
+  const last = await dockApps(page).last().boundingBox();
+  return (first!.x + last!.x + last!.width) / 2;
+}
+
+test.describe("the dock on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("holds 1 to 4 apps centered, and apps move between it and the grid", async ({ page }) => {
+    await page.goto("/");
+    await expect(dockApps(page)).toHaveCount(4);
+    await expect(dockApps(page).first()).toHaveAccessibleName("Markets");
+    await expect(gridApps(page)).toHaveCount(6);
+    expect(await dockIconsCenter(page)).toBeCloseTo(195, 0);
+
+    // Full at 4 on a phone, so search offers no Add to Dock.
+    await page.getByRole("button", { name: "Search apps" }).click();
+    await search(page).fill("dock");
+    await expect(page.getByRole("option", { name: /^Add .* to Dock$/ })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+
+    await runCommand(page, "Remove Calendar from Dock");
+    await expect(dockApps(page)).toHaveCount(3);
+    await expect(gridApps(page).last()).toHaveText("Calendar");
+    expect(await dockIconsCenter(page)).toBeCloseTo(195, 0);
+
+    await runCommand(page, "Remove Risk from Dock");
+    await expect(dockApps(page)).toHaveCount(2);
+    expect(await dockIconsCenter(page)).toBeCloseTo(195, 0);
+
+    await runCommand(page, "Remove Journal from Dock");
+    await expect(dockApps(page)).toHaveCount(1);
+    expect(await dockIconsCenter(page)).toBeCloseTo(195, 0);
+
+    await runCommand(page, "Add Settings to Dock");
+    await expect(dockApps(page)).toHaveCount(2);
+    await expect(gridApps(page).filter({ hasText: "Settings" })).toHaveCount(0);
+
+    await runCommand(page, "Move Settings left in Dock");
+    await expect(dockApps(page).first()).toHaveAccessibleName("Settings");
+    await page.reload();
+    await expect(dockApps(page).first()).toHaveAccessibleName("Settings");
+  });
+
+  test("edit mode removes apps with minus badges, and the empty dock stays", async ({ page }) => {
+    await page.goto("/");
+    await dockApps(page).first().click({ button: "right" });
+    const done = page.getByRole("button", { name: "Done" });
+    await expect(done).toBeVisible();
+
+    // Taps don't open apps while editing.
+    await dockApps(page).first().click();
+    await expect(page).toHaveURL(/\/$/);
+
+    for (const name of ["Markets", "Journal", "Risk", "Calendar"]) {
+      // oxlint-disable-next-line no-await-in-loop -- each removal changes the dock.
+      await page.getByRole("button", { name: `Remove ${name} from Dock` }).click();
+    }
+    await expect(dockApps(page)).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Dock" })).toBeVisible();
+    await expect(gridApps(page)).toHaveCount(10);
+
+    await page.getByRole("button", { name: "Remove Reports from Home" }).click();
+    await expect(gridApps(page)).toHaveCount(9);
+
+    await done.click();
+    await expect(page.getByRole("button", { name: /^Remove / })).toHaveCount(0);
+    await gridApps(page).first().click();
+    await expect(page).not.toHaveURL(/\/$/);
+  });
+});
+
+test.describe("the dock on a tablet", () => {
+  test.use({ viewport: { width: 820, height: 1180 } });
+
+  test("holds up to 6 apps", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+K");
+    await search(page).fill("add settings to dock");
+    await page.keyboard.press("Enter");
+    await search(page).fill("add accounts to dock");
+    await page.keyboard.press("Enter");
+    await search(page).fill("dock");
+    await expect(page.getByRole("option", { name: /^Add .* to Dock$/ })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("navigation", { name: "Dock" }).getByRole("link")).toHaveCount(6);
+  });
 });
