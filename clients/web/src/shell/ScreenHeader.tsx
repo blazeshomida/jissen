@@ -37,7 +37,7 @@ export function ScreenHeader({
               variant: "ghost",
               size: "icon-lg",
               className:
-                "material-translucent size-11 justify-self-start rounded-full border-0 p-0 ring-1 ring-foreground/5 md:size-auto md:h-8 md:bg-transparent! md:px-2 md:ring-0 md:before:content-none md:-ml-2 md:text-link dark:ring-foreground/10",
+                "material-translucent relative size-11 justify-self-start rounded-full border-0 p-0 ring-1 ring-material-edge md:size-auto md:h-8 md:bg-transparent! md:px-2 md:ring-0 md:before:content-none md:-ml-2 md:text-link",
             })}
           >
             <ChevronLeft aria-hidden="true" className="size-6 md:size-4" />
@@ -47,7 +47,7 @@ export function ScreenHeader({
             {title}
           </h1>
           <div className="col-start-3 row-start-1 justify-self-end md:col-start-2">
-            <div className="material-translucent rounded-full ring-1 ring-foreground/5 md:hidden dark:ring-foreground/10">
+            <div className="material-translucent relative rounded-full ring-1 ring-material-edge md:hidden">
               <SearchButton variant="icon" />
             </div>
             <SearchButton variant="field" className="w-56 max-md:hidden" />

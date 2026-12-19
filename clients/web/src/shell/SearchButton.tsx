@@ -47,7 +47,7 @@ export function SearchButton({
       className={cn(
         "justify-start text-muted-foreground",
         variant === "bar" &&
-          "material-translucent h-12 rounded-full px-4 text-body shadow-lg ring-1 ring-foreground/5 hover:bg-transparent dark:ring-foreground/10",
+          "material-translucent relative h-12 rounded-full px-4 text-body shadow-lg ring-1 ring-material-edge hover:bg-transparent",
         className,
       )}
     >
