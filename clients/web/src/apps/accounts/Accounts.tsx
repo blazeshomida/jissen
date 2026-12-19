@@ -1,11 +1,11 @@
 import { Link, Outlet } from "@tanstack/react-router";
 
+import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { accounts } from "@/mocks/accounts";
 import { formatMoney } from "@/shell/format";
 import { ScreenHeader } from "@/shell/ScreenHeader";
 
-import { PnL } from "./accountDisplay";
-import { statusLabels } from "./accountStatus";
+import { PnL, StatusBadge } from "./accountDisplay";
 
 export function AccountsLayout() {
   return (
@@ -23,25 +23,27 @@ export function AccountsList() {
           Mock data. Day P&amp;L as of the last update.
         </p>
       </ScreenHeader>
-      <ul className="divide-y rounded-xl border bg-card">
+      <ul className="flex flex-col gap-2">
         {accounts.map((account) => (
           <li key={account.id}>
-            <Link
-              to="/accounts/$accountId"
-              params={{ accountId: account.id }}
-              className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 px-4 py-3 outline-none hover:bg-muted focus-visible:bg-muted"
+            <Item
+              variant="outline"
+              render={<Link to="/accounts/$accountId" params={{ accountId: account.id }} />}
             >
-              <span className="text-headline">{account.name}</span>
-              <span className="text-right tabular-nums">
-                {formatMoney(account.balance, account.currency)}
-              </span>
-              <span className="text-subheadline text-muted-foreground">
-                {account.provider} · {statusLabels[account.status]}
-              </span>
-              <span className="text-right text-subheadline tabular-nums">
-                <PnL account={account} />
-              </span>
-            </Link>
+              <ItemContent>
+                <ItemTitle>
+                  {account.name}
+                  <StatusBadge status={account.status} />
+                </ItemTitle>
+                <ItemDescription>{account.provider}</ItemDescription>
+              </ItemContent>
+              <ItemContent className="flex-none items-end tabular-nums">
+                <ItemTitle>{formatMoney(account.balance, account.currency)}</ItemTitle>
+                <ItemDescription>
+                  <PnL account={account} />
+                </ItemDescription>
+              </ItemContent>
+            </Item>
           </li>
         ))}
       </ul>

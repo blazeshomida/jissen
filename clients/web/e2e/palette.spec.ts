@@ -5,6 +5,8 @@ const search = (page: Page) => page.getByRole("combobox", { name: "Search apps a
 
 test("Ctrl+K opens the palette, Enter opens an app, Back skips the palette", async ({ page }) => {
   await page.goto("/");
+  // The Ctrl+K listener attaches when the app mounts, so wait for the screen first.
+  await expect(page.locator("main h1")).toBeVisible();
   await page.keyboard.press("Control+K");
 
   await expect(palette(page)).toBeVisible();
@@ -37,6 +39,7 @@ test("Escape closes the palette and returns focus to the search button", async (
 
 test("browser Back closes the palette", async ({ page }) => {
   await page.goto("/settings");
+  await expect(page.locator("main h1")).toBeVisible();
   await page.keyboard.press("Control+K");
   await expect(palette(page)).toBeVisible();
 
@@ -86,7 +89,7 @@ test("opening the app already on screen closes the palette and keeps focus", asy
     .getByRole("navigation", { name: "Home shortcuts" })
     .getByRole("link", { name: "Settings" })
     .click();
-  const theme = page.getByRole("radio", { name: "Dark" });
+  const theme = page.getByRole("button", { name: "Dark" });
   await theme.focus();
 
   await page.keyboard.press("Control+K");

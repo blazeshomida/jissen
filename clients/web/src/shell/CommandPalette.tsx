@@ -1,14 +1,23 @@
-import { Autocomplete } from "@base-ui/react/autocomplete";
-import { Dialog } from "@base-ui/react/dialog";
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
-import { Search } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { type Command, buildCommands, filterCommands } from "./commands";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+
+import { type Command as PaletteCommand, buildCommands, filterCommands } from "./commands";
 import { addShortcut, moveShortcut, removeShortcut } from "./homeShortcuts";
 import { takeReturnFocus, usePaletteControls } from "./paletteControls";
 import { apps, findApp, homeShortcutsStore } from "./registry";
 import { usePersistedStore } from "./usePersistedStore";
+
+const groups = ["Apps", "Home"] as const;
 
 export function CommandPalette() {
   const { palette } = useSearch({ from: "__root__" });
@@ -17,7 +26,7 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <Dialog.Root
+    <Dialog
       open={palette === true}
       onOpenChange={(open) => {
         if (!open) {
@@ -25,42 +34,28 @@ export function CommandPalette() {
         }
       }}
     >
-      <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 bg-black/40 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Popup
-          initialFocus={inputRef}
-          finalFocus={() => {
-            if (navigatedRef.current) {
-              navigatedRef.current = false;
-              return false;
-            }
-            return takeReturnFocus() ?? true;
+      <DialogContent
+        showCloseButton={false}
+        initialFocus={inputRef}
+        finalFocus={() => {
+          if (navigatedRef.current) {
+            navigatedRef.current = false;
+            return false;
+          }
+          return takeReturnFocus() ?? true;
+        }}
+        className="top-[12svh] translate-y-0 overflow-hidden p-0 sm:max-w-xl"
+      >
+        <DialogTitle className="sr-only">Search apps and commands</DialogTitle>
+        <PaletteContent
+          inputRef={inputRef}
+          onNavigate={() => {
+            navigatedRef.current = true;
           }}
-          className="fixed top-[12svh] left-1/2 grid w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg outline-none"
-        >
-          <Dialog.Title className="sr-only">Search apps and commands</Dialog.Title>
-          <PaletteContent
-            inputRef={inputRef}
-            onNavigate={() => {
-              navigatedRef.current = true;
-            }}
-          />
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+        />
+      </DialogContent>
+    </Dialog>
   );
-}
-
-// A type alias (not an interface) so it satisfies Base UI's indexed `Group` type.
-type CommandGroup = {
-  label: Command["group"];
-  items: Command[];
-};
-
-function toGroups(list: readonly Command[]): CommandGroup[] {
-  return (["Apps", "Home"] as const)
-    .map((label) => ({ label, items: list.filter((command) => command.group === label) }))
-    .filter((group) => group.items.length > 0);
 }
 
 function PaletteContent({
@@ -75,10 +70,11 @@ function PaletteContent({
   const shortcuts = usePersistedStore(homeShortcutsStore);
   const [query, setQuery] = useState("");
 
-  const commands = buildCommands(apps, shortcuts);
-  const results = filterCommands(commands, query);
+  // Filtering stays in plain TypeScript (word-prefix matching, shared with tests),
+  // so cmdk only renders and handles keyboard selection.
+  const results = filterCommands(buildCommands(apps, shortcuts), query);
 
-  function run(command: Command) {
+  function run(command: PaletteCommand) {
     const { action } = command;
     switch (action.kind) {
       case "open": {
@@ -106,55 +102,35 @@ function PaletteContent({
   }
 
   return (
-    <Autocomplete.Root
-      inline
-      open
-      autoHighlight="always"
-      items={toGroups(commands)}
-      filteredItems={toGroups(results)}
-      itemToStringValue={(command: Command) => command.label}
-      value={query}
-      onValueChange={setQuery}
-    >
-      <div className="flex items-center gap-2 border-b px-3">
-        <Search aria-hidden="true" className="size-4 text-muted-foreground" />
-        <Autocomplete.Input
-          ref={inputRef}
-          aria-label="Search apps and commands"
-          className="h-12 w-full bg-transparent outline-none placeholder:text-muted-foreground"
-          placeholder="Search apps and commands"
-        />
-      </div>
-      <Autocomplete.Empty className="p-3 text-subheadline text-muted-foreground empty:hidden">
-        No results
-      </Autocomplete.Empty>
-      <Autocomplete.List aria-label="Results" className="max-h-80 overflow-y-auto p-2 empty:hidden">
-        {(group: CommandGroup) => (
-          <Autocomplete.Group key={group.label} items={group.items} className="pb-2">
-            <Autocomplete.GroupLabel className="px-2 py-1 text-footnote font-medium text-muted-foreground">
-              {group.label}
-            </Autocomplete.GroupLabel>
-            <Autocomplete.Collection>
-              {(command: Command) => {
+    <Command label="Search apps and commands" shouldFilter={false} loop>
+      <CommandInput
+        ref={inputRef}
+        placeholder="Search apps and commands"
+        value={query}
+        onValueChange={setQuery}
+      />
+      <CommandList aria-label="Results">
+        <CommandEmpty>No results</CommandEmpty>
+        {groups.map((group) => {
+          const items = results.filter((command) => command.group === group);
+          if (items.length === 0) {
+            return null;
+          }
+          return (
+            <CommandGroup key={group} heading={group}>
+              {items.map((command) => {
                 const app = findApp(command.action.appId);
                 return (
-                  <Autocomplete.Item
-                    key={command.id}
-                    value={command}
-                    onClick={() => run(command)}
-                    className="flex cursor-default items-center gap-3 rounded-md px-2 py-2 data-highlighted:bg-muted"
-                  >
-                    {app && command.group === "Apps" ? (
-                      <app.icon aria-hidden="true" className="size-4 text-muted-foreground" />
-                    ) : null}
+                  <CommandItem key={command.id} value={command.id} onSelect={() => run(command)}>
+                    {app && command.group === "Apps" ? <app.icon aria-hidden="true" /> : null}
                     {command.label}
-                  </Autocomplete.Item>
+                  </CommandItem>
                 );
-              }}
-            </Autocomplete.Collection>
-          </Autocomplete.Group>
-        )}
-      </Autocomplete.List>
-    </Autocomplete.Root>
+              })}
+            </CommandGroup>
+          );
+        })}
+      </CommandList>
+    </Command>
   );
 }

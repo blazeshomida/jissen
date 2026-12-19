@@ -1,4 +1,7 @@
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { toast } from "@/components/ui/toast";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { homeShortcutsStore } from "@/shell/registry";
 import { ScreenHeader } from "@/shell/ScreenHeader";
 import { type ThemePreference, themePreferences, themeStore } from "@/shell/theme";
@@ -10,43 +13,66 @@ const themeLabels: Record<ThemePreference, string> = {
   dark: "Dark",
 };
 
+function isThemePreference(value: unknown): value is ThemePreference {
+  return themePreferences.some((option) => option === value);
+}
+
 export function Settings() {
   const theme = usePersistedStore(themeStore);
 
   return (
-    <main className="mx-auto grid max-w-2xl gap-8 p-8">
+    <main className="mx-auto grid max-w-2xl gap-6 p-4 sm:p-8">
       <ScreenHeader title="Settings" up={{ label: "Home", to: "/" }} />
 
-      <fieldset className="grid gap-3">
-        <legend className="mb-2 text-headline">Appearance</legend>
-        <div className="flex flex-wrap gap-4">
-          {themePreferences.map((option) => (
-            <label key={option} className="flex items-center gap-2">
-              <input
-                className="accent-primary"
-                type="radio"
-                name="theme"
-                value={option}
-                checked={theme === option}
-                onChange={() => themeStore.set(option)}
-              />
-              {themeLabels[option]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2 id="appearance-settings">Appearance</h2>
+          </CardTitle>
+          <CardDescription>Match your system, or always use light or dark.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ToggleGroup
+            aria-labelledby="appearance-settings"
+            variant="outline"
+            spacing={0}
+            value={[theme]}
+            onValueChange={(value) => {
+              const [next] = value;
+              // Pressing the active option again would clear the group; keep a choice.
+              if (isThemePreference(next)) {
+                themeStore.set(next);
+              }
+            }}
+          >
+            {themePreferences.map((option) => (
+              <ToggleGroupItem key={option} value={option}>
+                {themeLabels[option]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </CardContent>
+      </Card>
 
-      <section className="grid gap-3" aria-labelledby="home-settings">
-        <h2 id="home-settings" className="text-headline">
-          Home
-        </h2>
-        <p className="text-subheadline text-muted-foreground">
-          Restore the default shortcuts on the Home screen.
-        </p>
-        <Button className="w-fit" variant="outline" onClick={() => homeShortcutsStore.reset()}>
-          Reset Home shortcuts
-        </Button>
-      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Home</h2>
+          </CardTitle>
+          <CardDescription>Restore the default shortcuts on the Home screen.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button
+            variant="outline"
+            onClick={() => {
+              homeShortcutsStore.reset();
+              toast.add({ title: "Home shortcuts restored", type: "success" });
+            }}
+          >
+            Reset Home shortcuts
+          </Button>
+        </CardContent>
+      </Card>
     </main>
   );
 }

@@ -1,9 +1,9 @@
 import type { UserConfig } from "vite-plus";
 
-import { outputPatterns } from "./patterns.ts";
+import { outputPatterns, vendoredPatterns } from "./patterns.ts";
 
 export const fmt = {
-  ignorePatterns: outputPatterns,
+  ignorePatterns: [...outputPatterns, ...vendoredPatterns],
   sortImports: {
     customGroups: [
       {

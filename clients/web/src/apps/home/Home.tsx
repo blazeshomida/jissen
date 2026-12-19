@@ -1,6 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Kbd } from "@/components/ui/kbd";
 import { usePaletteControls } from "@/shell/paletteControls";
 import { findApp, homeShortcutsStore } from "@/shell/registry";
 import { usePersistedStore } from "@/shell/usePersistedStore";
@@ -22,15 +25,16 @@ export function Home() {
         <h1 className="text-large-title">Jissen</h1>
         <p className="text-muted-foreground">The operating system for your trading business.</p>
       </header>
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="lg"
         onClick={openPalette}
-        className="flex h-11 w-full max-w-md items-center gap-2 rounded-lg border bg-card px-3 text-left text-muted-foreground shadow-xs outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="w-full max-w-md justify-start text-muted-foreground"
       >
-        <Search aria-hidden="true" className="size-4" />
-        <span className="flex-1">Search apps</span>
-        <kbd className="rounded border px-1.5 text-caption-1">{shortcutHint()}</kbd>
-      </button>
+        <Search data-icon="inline-start" aria-hidden="true" />
+        <span className="flex-1 text-left">Search apps</span>
+        <Kbd>{shortcutHint()}</Kbd>
+      </Button>
       {shortcuts.length > 0 ? (
         <nav aria-label="Home shortcuts">
           <ul className="grid grid-cols-3 gap-6 sm:grid-cols-5">
@@ -50,7 +54,12 @@ export function Home() {
           </ul>
         </nav>
       ) : (
-        <p className="text-muted-foreground">No shortcuts on Home yet.</p>
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyTitle>No shortcuts on Home yet.</EmptyTitle>
+            <EmptyDescription>Search for an app and add it to Home.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
     </main>
   );
