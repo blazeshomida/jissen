@@ -2,9 +2,11 @@ import { createRootRoute, createRoute, createRouter } from "@tanstack/react-rout
 
 import { Home } from "@/apps/home/Home";
 import { Settings } from "@/apps/settings/Settings";
+import { validatePaletteSearch } from "@/shell/paletteControls";
 import { NotFound, RootError, RootLayout } from "@/shell/RootLayout";
 
 const rootRoute = createRootRoute({
+  validateSearch: validatePaletteSearch,
   component: RootLayout,
   notFoundComponent: NotFound,
   errorComponent: RootError,
