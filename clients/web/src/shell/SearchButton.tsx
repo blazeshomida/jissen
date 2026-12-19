@@ -59,10 +59,14 @@ export function SearchButton({
 
   return (
     <Button
-      variant="outline"
+      variant="ghost"
       size="lg"
       onClick={openPalette}
-      className={cn("justify-start text-muted-foreground", className)}
+      // The translucent menu material, like the pill and the palette.
+      className={cn(
+        "material-translucent relative justify-start text-muted-foreground shadow-lg ring-1 ring-material-edge hover:bg-transparent hover:text-foreground",
+        className,
+      )}
     >
       <Search data-icon="inline-start" aria-hidden="true" />
       <span className="flex-1 text-left">Search apps</span>

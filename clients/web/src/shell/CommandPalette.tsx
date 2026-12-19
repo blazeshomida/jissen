@@ -115,10 +115,13 @@ export function CommandPalette() {
         // it doesn't jump as results filter. Phones: a full-screen sheet on the
         // page background (black in dark mode), filling only the visible viewport.
         // A flex column, so the results list is the only thing that scrolls.
+        // From md it has the shadcn translucent menu surface: the same material,
+        // ring and shadow, with fills and hairlines in foreground tints (as the
+        // menu's highlighted items and separators are) so the blur shows through.
         // No open or close animation on phones: a scroll container created inside
         // an animating (transformed) layer is not always scrollable on iOS until
         // the next relayout.
-        className="flex h-96 flex-col overflow-hidden rounded-[2rem] p-0 max-md:top-[var(--viewport-top,0px)] max-md:left-0 max-md:h-[var(--viewport-height,100dvh)] max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:bg-background max-md:shadow-none max-md:ring-0 md:material-translucent md:max-w-xl max-md:data-open:animate-none! max-md:data-closed:animate-none!"
+        className="flex h-96 flex-col overflow-hidden rounded-[2rem] p-0 max-md:top-[var(--viewport-top,0px)] max-md:left-0 max-md:h-[var(--viewport-height,100dvh)] max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:bg-background max-md:shadow-none max-md:ring-0 max-md:**:data-[slot=input-group]:material-translucent max-md:**:data-[slot=input-group]:ring-1 max-md:**:data-[slot=input-group]:ring-material-edge md:material-translucent md:max-w-xl md:shadow-lg md:**:data-[slot=command-separator]:bg-foreground/5 md:**:data-[slot=input-group]:bg-foreground/5! max-md:data-open:animate-none! max-md:data-closed:animate-none! md:**:data-[slot=command-item]:data-selected:bg-foreground/10! md:**:[[cmdk-group-heading]]:border-foreground/10"
       >
         <DialogTitle className="sr-only">Search apps and commands</DialogTitle>
         <PaletteContent
@@ -201,9 +204,9 @@ function PaletteContent({
         <DialogClose
           render={
             <Button
-              variant="secondary"
+              variant="ghost"
               size="icon-lg"
-              className="size-11 shrink-0 rounded-full md:hidden"
+              className="material-translucent relative size-11 shrink-0 rounded-full ring-1 ring-material-edge md:hidden"
               aria-label="Close search"
             />
           }
@@ -248,7 +251,7 @@ function TopHit({ command, onSelect }: { command: PaletteCommand; onSelect: () =
   return (
     <CommandItem value={command.id} onSelect={onSelect} className="min-h-16 gap-3 rounded-[1.5rem]">
       {app ? (
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted md:bg-foreground/10">
           <app.icon aria-hidden="true" className="size-5" />
         </span>
       ) : null}
