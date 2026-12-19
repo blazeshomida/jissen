@@ -201,6 +201,27 @@ test.describe("on a touch screen", () => {
     expect(await page.evaluate("window.scrollY")).toBe(0);
   });
 
+  test("scrolls iOS makes while the keyboard opens are put back, so the field stays at the top", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Search apps" }).tap();
+    await expect(search(page)).toBeFocused();
+    // iOS scrolls overflow-hidden boxes to reveal a focused field; mimic that.
+    await palette(page).evaluate((element) => {
+      element.scrollTop = 200;
+      element.querySelector("[cmdk-root]")!.scrollTop = 200;
+    });
+    await expect
+      .poll(() =>
+        palette(page).evaluate(
+          (element) => element.scrollTop + element.querySelector("[cmdk-root]")!.scrollTop,
+        ),
+      )
+      .toBe(0);
+    await expect(search(page)).toBeInViewport();
+  });
+
   test("tapping search focuses the search field", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Search apps" }).tap();

@@ -40,22 +40,68 @@ const sectionHeader =
  * the page and may scroll the page to show the focused field, so a sheet pinned
  * to the layout viewport would run under the keyboard or off the top. The phone
  * sheet follows the visible viewport instead.
+ *
+ * iOS also scrolls things that shouldn't scroll while it brings up the keyboard
+ * (the page, even with scrolling locked, and the sheet's own overflow-hidden
+ * boxes), and it doesn't always send a resize when the keyboard finishes
+ * opening. So while the sheet is open this puts any such scroll back at once,
+ * and re-measures every frame for a second after focus moves.
  */
 function useVisibleViewport(active: boolean) {
   const [box, setBox] = useState<{ top: number; height: number } | null>(null);
   useEffect(() => {
-    const viewport = active ? globalThis.visualViewport : undefined;
+    const viewport = globalThis.visualViewport;
+    if (!active || !viewport) {
+      return () => {};
+    }
+    let frame = 0;
+    let settleUntil = 0;
     function update() {
-      if (viewport) {
-        setBox({ top: viewport.offsetTop, height: viewport.height });
+      if (!viewport) {
+        return;
+      }
+      const top = viewport.offsetTop;
+      const { height } = viewport;
+      setBox((old) => (old?.top === top && old.height === height ? old : { top, height }));
+    }
+    function settle() {
+      update();
+      if (performance.now() < settleUntil) {
+        frame = requestAnimationFrame(settle);
       }
     }
-    update();
-    viewport?.addEventListener("resize", update);
-    viewport?.addEventListener("scroll", update);
+    function watch() {
+      settleUntil = performance.now() + 1000;
+      cancelAnimationFrame(frame);
+      settle();
+    }
+    function unscroll(event: Event) {
+      const target = event.target;
+      if (target === document) {
+        if (window.scrollY !== 0) {
+          window.scrollTo(0, 0);
+        }
+        update();
+      } else if (
+        target instanceof Element &&
+        target.closest("[role=dialog]") &&
+        !target.closest("[cmdk-list]") &&
+        target.scrollTop !== 0
+      ) {
+        target.scrollTop = 0;
+      }
+    }
+    watch();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    document.addEventListener("focusin", watch);
+    document.addEventListener("scroll", unscroll, { capture: true });
     return () => {
-      viewport?.removeEventListener("resize", update);
-      viewport?.removeEventListener("scroll", update);
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+      document.removeEventListener("focusin", watch);
+      document.removeEventListener("scroll", unscroll, { capture: true });
       setBox(null);
     };
   }, [active]);
@@ -81,25 +127,6 @@ function useInertApp(active: boolean) {
   }, [active]);
 }
 
-/**
- * If iOS scrolled the page while focusing the field (it scrolls to keep a
- * focused field above the keyboard, even with page scrolling locked), put it
- * back once the sheet has opened, so touch drags reach the results list.
- */
-function usePageAtTop(active: boolean) {
-  useEffect(() => {
-    if (!active) {
-      return () => {};
-    }
-    const timer = setTimeout(() => {
-      if (window.scrollY !== 0) {
-        window.scrollTo(0, 0);
-      }
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [active]);
-}
-
 export function CommandPalette() {
   const { palette } = useSearch({ from: "__root__" });
   const { closePalette } = usePaletteControls();
@@ -107,7 +134,6 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
   const viewport = useVisibleViewport(palette === true);
   useInertApp(palette === true);
-  usePageAtTop(palette === true);
 
   return (
     <Dialog
