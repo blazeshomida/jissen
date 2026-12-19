@@ -41,7 +41,7 @@ export function Home() {
   };
 
   return (
-    <main className="mx-auto grid min-h-svh max-w-3xl content-start gap-8 p-8 pt-[15svh] pb-36 max-md:px-6 max-md:pb-56">
+    <main className="mx-auto grid min-h-svh max-w-3xl content-start gap-8 p-8 pt-[max(1rem,env(safe-area-inset-top))] pb-36 max-md:px-6 max-md:pb-56 md:pt-[15svh]">
       <header className="grid gap-1">
         <h1 className="text-large-title">Jissen</h1>
         <p className="text-muted-foreground">The operating system for your trading business.</p>
@@ -54,7 +54,7 @@ export function Home() {
           size="icon-lg"
           aria-label="Done"
           onClick={() => setEditing(false)}
-          className="material-translucent fixed top-6 right-4 z-20 size-11 rounded-full ring-1 ring-material-edge"
+          className="material-translucent fixed top-[max(1.5rem,env(safe-area-inset-top))] right-4 z-20 size-11 rounded-full ring-1 ring-material-edge"
         >
           <Check aria-hidden="true" className="size-5" />
         </Button>
