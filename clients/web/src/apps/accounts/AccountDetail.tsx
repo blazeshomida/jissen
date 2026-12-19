@@ -20,7 +20,7 @@ export function AccountDetail({ account }: { account: Account }) {
       <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-3 rounded-xl border bg-card p-4">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dt className="text-subheadline text-muted-foreground">{label}</dt>
             <dd className="tabular-nums">{value}</dd>
           </div>
         ))}

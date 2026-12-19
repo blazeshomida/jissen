@@ -61,9 +61,9 @@ export function RootLayout() {
 export function ScreenMessage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <main className="mx-auto grid min-h-svh max-w-xl content-center gap-4 p-8">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-large-title">{title}</h1>
       <div className="text-muted-foreground">{children}</div>
-      <Link className="w-fit underline underline-offset-4" to="/">
+      <Link className="w-fit text-link underline underline-offset-4" to="/">
         Go to Home
       </Link>
     </main>

@@ -16,13 +16,13 @@ export function ScreenHeader({
   return (
     <header className="grid gap-2">
       <Link
-        className="flex w-fit items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:underline"
+        className="flex w-fit items-center gap-1 text-link underline-offset-4 hover:underline"
         to={up.to}
       >
         <ChevronLeft aria-hidden="true" className="size-4" />
         {up.label}
       </Link>
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-large-title">{title}</h1>
       {children}
     </header>
   );

@@ -19,7 +19,7 @@ export function AccountsList() {
   return (
     <>
       <ScreenHeader title="Accounts" up={{ label: "Home", to: "/" }}>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-subheadline text-muted-foreground">
           Mock data. Day P&amp;L as of the last update.
         </p>
       </ScreenHeader>
@@ -31,14 +31,14 @@ export function AccountsList() {
               params={{ accountId: account.id }}
               className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 px-4 py-3 outline-none hover:bg-muted focus-visible:bg-muted"
             >
-              <span className="font-medium">{account.name}</span>
+              <span className="text-headline">{account.name}</span>
               <span className="text-right tabular-nums">
                 {formatMoney(account.balance, account.currency)}
               </span>
-              <span className="text-sm text-muted-foreground">
+              <span className="text-subheadline text-muted-foreground">
                 {account.provider} · {statusLabels[account.status]}
               </span>
-              <span className="text-right text-sm tabular-nums">
+              <span className="text-right text-subheadline tabular-nums">
                 <PnL account={account} />
               </span>
             </Link>

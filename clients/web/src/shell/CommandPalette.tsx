@@ -125,13 +125,13 @@ function PaletteContent({
           placeholder="Search apps and commands"
         />
       </div>
-      <Autocomplete.Empty className="p-3 text-sm text-muted-foreground empty:hidden">
+      <Autocomplete.Empty className="p-3 text-subheadline text-muted-foreground empty:hidden">
         No results
       </Autocomplete.Empty>
       <Autocomplete.List aria-label="Results" className="max-h-80 overflow-y-auto p-2 empty:hidden">
         {(group: CommandGroup) => (
           <Autocomplete.Group key={group.label} items={group.items} className="pb-2">
-            <Autocomplete.GroupLabel className="px-2 py-1 text-xs font-medium text-muted-foreground">
+            <Autocomplete.GroupLabel className="px-2 py-1 text-footnote font-medium text-muted-foreground">
               {group.label}
             </Autocomplete.GroupLabel>
             <Autocomplete.Collection>
@@ -142,7 +142,7 @@ function PaletteContent({
                     key={command.id}
                     value={command}
                     onClick={() => run(command)}
-                    className="flex cursor-default items-center gap-3 rounded-md px-2 py-2 text-sm data-highlighted:bg-muted"
+                    className="flex cursor-default items-center gap-3 rounded-md px-2 py-2 data-highlighted:bg-muted"
                   >
                     {app && command.group === "Apps" ? (
                       <app.icon aria-hidden="true" className="size-4 text-muted-foreground" />
