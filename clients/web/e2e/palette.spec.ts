@@ -179,6 +179,28 @@ test.describe("on a short phone screen, as with the keyboard up", () => {
 test.describe("on a touch screen", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+  test("the keyboard stand-in sits where the field opens, so iOS doesn't scroll the page", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("main h1")).toBeVisible();
+    // Record where the hidden stand-in field is placed when the tap focuses it.
+    await page.evaluate(`(() => {
+      window.standInTops = [];
+      new MutationObserver((records) => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (node instanceof HTMLInputElement) window.standInTops.push(node.style.top);
+          }
+        }
+      }).observe(document.body, { childList: true });
+    })()`);
+    await page.getByRole("button", { name: "Search apps" }).tap();
+    await expect(search(page)).toBeFocused();
+    expect(await page.evaluate("window.standInTops")).toEqual(["22px"]);
+    expect(await page.evaluate("window.scrollY")).toBe(0);
+  });
+
   test("tapping search focuses the search field", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Search apps" }).tap();

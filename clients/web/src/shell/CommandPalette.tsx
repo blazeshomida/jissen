@@ -81,6 +81,25 @@ function useInertApp(active: boolean) {
   }, [active]);
 }
 
+/**
+ * If iOS scrolled the page while focusing the field (it scrolls to keep a
+ * focused field above the keyboard, even with page scrolling locked), put it
+ * back once the sheet has opened, so touch drags reach the results list.
+ */
+function usePageAtTop(active: boolean) {
+  useEffect(() => {
+    if (!active) {
+      return () => {};
+    }
+    const timer = setTimeout(() => {
+      if (window.scrollY !== 0) {
+        window.scrollTo(0, 0);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [active]);
+}
+
 export function CommandPalette() {
   const { palette } = useSearch({ from: "__root__" });
   const { closePalette } = usePaletteControls();
@@ -88,6 +107,7 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
   const viewport = useVisibleViewport(palette === true);
   useInertApp(palette === true);
+  usePageAtTop(palette === true);
 
   return (
     <Dialog
@@ -117,7 +137,7 @@ export function CommandPalette() {
         // it doesn't jump as results filter. Phones: a full-screen sheet on the
         // page background (black in dark mode), filling only the visible viewport.
         // A flex column, so the results list is the only thing that scrolls.
-        className="flex h-96 flex-col overflow-hidden rounded-[2rem] p-0 max-md:top-[var(--viewport-top,0px)] max-md:left-0 max-md:h-[var(--viewport-height,100dvh)] max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:bg-background max-md:shadow-none max-md:ring-0 md:material-translucent md:max-w-xl max-md:data-open:zoom-in-100 max-md:data-open:slide-in-from-bottom-8"
+        className="flex h-96 flex-col overflow-hidden rounded-[2rem] p-0 max-md:top-[var(--viewport-top,0px)] max-md:left-0 max-md:h-[var(--viewport-height,100dvh)] max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:bg-background max-md:shadow-none max-md:ring-0 md:material-translucent md:max-w-xl max-md:data-open:zoom-in-100"
       >
         <DialogTitle className="sr-only">Search apps and commands</DialogTitle>
         <PaletteContent

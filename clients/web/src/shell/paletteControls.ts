@@ -31,9 +31,12 @@ function holdKeyboardForPalette() {
   const standIn = document.createElement("input");
   standIn.setAttribute("aria-hidden", "true");
   standIn.tabIndex = -1;
-  // 16px or more, so iOS doesn't zoom in on focus.
+  // At the top, where the sheet's field appears: iOS scrolls the page to keep a
+  // focused field above the keyboard, and a stand-in at the bottom made it
+  // scroll the page on first open, leaving the page (not the results) to take
+  // touch drags until the keyboard closed. 16px or more, so iOS doesn't zoom.
   standIn.style.cssText =
-    "position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none";
+    "position:fixed;top:22px;left:16px;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none";
   document.body.append(standIn);
   standIn.focus({ preventScroll: true });
   // Remove it as soon as the real field takes focus: while two fields exist,
