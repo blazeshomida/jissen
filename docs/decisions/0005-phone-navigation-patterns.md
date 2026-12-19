@@ -22,6 +22,25 @@ From Apple's Human Interface Guidelines (Search fields, updated June 8, 2026; To
 - From `md` up, the header stays a desktop toolbar: Up link with the parent's name, large title, and a search field with the shortcut on the trailing side. The palette stays a dialog near the top.
 - `cn` registers the iOS text style tokens as font sizes (`src/lib/utils.ts`, mapped from the `cn` import in `tsconfig.app.json`), so a text color next to a token no longer drops the token.
 
+## Checked against tab bars, sidebars and split views
+
+Also reviewed: Tab bars, Tab views, Sidebars (updated June 8, 2026), Split views, Toolbars, Buttons and Context menus.
+
+- **No tab bar in the shell or in Accounts yet.** A tab bar switches between an app's top-level sections and stays visible in each; it is "for navigation, not to provide actions". Home is a launcher and Accounts is one list with a detail screen, which is a stack, not sections. Accounts gets a tab bar only when it has two or more top-level areas people switch between (for example Accounts, Trades, Payouts). Panes inside one account (Overview, Positions, History) are a segmented control, since iOS has no tab view.
+- **When tabs arrive:** bottom floating bar on phones with search as a separate trailing tab; at the top on iPad widths, with the option to turn into a sidebar; five or fewer tabs; never hide or disable tabs.
+- **Desktop.** Apple says to consider a tab bar first and a sidebar when there are more areas than fit, with no more than two levels in a sidebar and a split view when the hierarchy is deeper. With two apps, the desktop keeps the toolbar. List-to-detail screens such as Accounts should become a split view at wide widths, with the selected row kept highlighted, and collapse back to the stack on phones.
+- **Buttons.** Touch targets are at least 44 × 44 pt: the phone Back button and search button are 44 px. One or two prominent buttons per view.
+- **Toolbars.** Standard Back chevron without a "Back" label on phones; at most three groups; one prominent action on the trailing side; titles under about 15 characters.
+- **Context menus,** when added (for example on account rows), only repeat commands that are also in the main interface.
+
+## Gaps
+
+- Accounts has no split view on desktop yet.
+- The desktop Up link is 32 px tall, under the 44 pt hit region Apple recommends for all input.
+- No sidebar or tab bar component exists yet; shadcn `Sidebar` and `Tabs` are the starting points when needed.
+- Large titles don't collapse into the inline title on scroll; phones use the inline title from the start.
+- Token fields (search filters) and outline views (nested data such as positions by account) aren't used yet. The UIKit "Elevating your iPad app with a tab bar and sidebar" and "Building a desktop-class iPad app" articles could not be read (their pages need JavaScript).
+
 ## Not in this decision
 
-Tab bars (no app has sections yet), a collapsing large title on scroll, Liquid Glass and inset grouped lists.
+Liquid Glass and inset grouped lists.
