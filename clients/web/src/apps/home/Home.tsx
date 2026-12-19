@@ -41,7 +41,7 @@ export function Home() {
   };
 
   return (
-    <main className="mx-auto grid min-h-svh max-w-3xl content-start gap-8 p-8 pt-[15svh] pb-36 max-md:px-6 max-md:pb-52">
+    <main className="mx-auto grid min-h-svh max-w-3xl content-start gap-8 p-8 pt-[15svh] pb-36 max-md:px-6 max-md:pb-56">
       <header className="grid gap-1">
         <h1 className="text-large-title">Jissen</h1>
         <p className="text-muted-foreground">The operating system for your trading business.</p>
@@ -88,18 +88,20 @@ export function Home() {
         </Empty>
       )}
       {/* Phones search from a small pill above the dock, like the iOS Home Screen. */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex flex-col items-center gap-3 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] *:pointer-events-auto">
+      <div className="@container pointer-events-none fixed inset-x-0 bottom-0 z-10 flex flex-col items-center gap-3 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] *:pointer-events-auto">
         <SearchButton variant="pill" className="md:hidden" />
         {/*
          * Like the iOS dock: a fixed-width panel, shown even when empty, with
-         * up to 4 apps centered in it (6 on tablets, 8 on desktops). Nested
-         * corners: 18px icon tiles inset by 12px, so the dock is 30px.
+         * up to 4 apps centered in it (6 on tablets, 8 on desktops). On phones
+         * the gap between icons equals the padding on every side: the space a
+         * full dock of four 60px icons leaves, split five ways. From md it's
+         * 16px. Nested corners: 18px icon tiles plus that space.
          */}
         <nav
           aria-label="Dock"
-          className="material-translucent relative w-full max-w-md rounded-[30px] p-3 shadow-lg ring-1 ring-material-edge md:w-auto md:min-w-md"
+          className="material-translucent relative w-full max-w-md rounded-[calc(1.125rem+var(--dock-space))] p-(--dock-space) shadow-lg ring-1 ring-material-edge [--dock-space:calc((min(100cqw,28rem)-15rem)/5)] md:w-auto md:min-w-md md:[--dock-space:1rem]"
         >
-          <ul className="flex min-h-15 justify-center gap-4">
+          <ul className="flex min-h-15 justify-center gap-(--dock-space)">
             {dock.map((app) => (
               <li key={app.id}>
                 <AppTile

@@ -131,6 +131,44 @@ export function CommandPalette() {
   );
 }
 
+/**
+ * Keeps touch scrolling inside the results list. With the keyboard up, iOS
+ * Safari lets a drag pan the whole page under the sheet (the page's scroll
+ * indicator shows and the list doesn't move), and it chains a drag past the
+ * list's ends to the page. So a drag outside the list, or past its ends, does
+ * nothing; a drag inside it scrolls it.
+ */
+function useTouchScrollOnlyIn(list: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let startY = 0;
+    function onTouchStart(event: TouchEvent) {
+      startY = event.touches[0]?.clientY ?? 0;
+    }
+    function onTouchMove(event: TouchEvent) {
+      const element = list.current;
+      const y = event.touches[0]?.clientY ?? startY;
+      const inside =
+        element !== null && event.target instanceof Node && element.contains(event.target);
+      if (!inside) {
+        event.preventDefault();
+        return;
+      }
+      const dragsDown = y > startY;
+      const atTop = element.scrollTop <= 0;
+      const atBottom = element.scrollTop + element.clientHeight >= element.scrollHeight - 1;
+      if ((dragsDown && atTop) || (!dragsDown && atBottom)) {
+        event.preventDefault();
+      }
+    }
+    document.addEventListener("touchstart", onTouchStart, { passive: true });
+    document.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => {
+      document.removeEventListener("touchstart", onTouchStart);
+      document.removeEventListener("touchmove", onTouchMove);
+    };
+  }, [list]);
+}
+
 function PaletteContent({
   inputRef,
   onNavigate,
@@ -142,6 +180,8 @@ function PaletteContent({
   const router = useRouter();
   const shortcuts = usePersistedStore(homeShortcutsStore);
   const [query, setQuery] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+  useTouchScrollOnlyIn(listRef);
 
   // Filtering stays in plain TypeScript (word-prefix matching, shared with tests),
   // so cmdk only renders and handles keyboard selection.
@@ -228,7 +268,11 @@ function PaletteContent({
           <X aria-hidden="true" className="size-5" />
         </DialogClose>
       </div>
-      <CommandList aria-label="Results" className="max-h-none min-h-0 flex-1 overscroll-none">
+      <CommandList
+        ref={listRef}
+        aria-label="Results"
+        className="max-h-none min-h-0 flex-1 overscroll-none"
+      >
         <CommandEmpty>No results</CommandEmpty>
         {topHit ? (
           <CommandGroup heading="Top hit" className="**:[[cmdk-group-heading]]:sr-only">

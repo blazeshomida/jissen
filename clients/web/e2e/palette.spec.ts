@@ -257,6 +257,23 @@ test.describe("the dock on a phone", () => {
     await expect(dockApps(page).first()).toHaveAccessibleName("Settings");
   });
 
+  test("a full dock has equal gaps and padding on every side", async ({ page }) => {
+    await page.goto("/");
+    const nav = await page.getByRole("navigation", { name: "Dock" }).boundingBox();
+    const first = await dockApps(page).nth(0).boundingBox();
+    const second = await dockApps(page).nth(1).boundingBox();
+    const last = await dockApps(page).nth(3).boundingBox();
+    const left = first!.x - nav!.x;
+    const gap = second!.x - (first!.x + first!.width);
+    const right = nav!.x + nav!.width - (last!.x + last!.width);
+    const top = first!.y - nav!.y;
+    const bottom = nav!.y + nav!.height - (first!.y + first!.height);
+    for (const space of [gap, right, top, bottom]) {
+      expect(space).toBeCloseTo(left, 0);
+    }
+    expect(left).toBeGreaterThan(16);
+  });
+
   test("edit mode removes apps with minus badges, and the empty dock stays", async ({ page }) => {
     await page.goto("/");
     await dockApps(page).first().click({ button: "right" });
@@ -330,4 +347,48 @@ test("the page behind the palette is inert and doesn't scroll", async ({ page })
   await page.keyboard.press("Escape");
   await expect(palette(page)).toBeHidden();
   await expect(app).toHaveJSProperty("inert", false);
+});
+
+test.describe("touch scrolling in the phone search sheet", () => {
+  test.use({ viewport: { width: 390, height: 500 }, hasTouch: true, isMobile: true });
+
+  test("a drag scrolls the results, and nothing else", async ({ page, context }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Search apps" }).tap();
+    await expect(search(page)).toBeFocused();
+
+    const results = page.getByRole("listbox", { name: "Suggestions" });
+    const box = (await results.boundingBox())!;
+    const x = box.x + 100;
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y: box.y + box.height - 20 }],
+    });
+    for (let step = 1; step <= 10; step += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- touch moves happen in order.
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x, y: box.y + box.height - 20 - step * 20 }],
+      });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect.poll(() => results.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+
+    // A drag on the field, outside the list, can't pan the page under the sheet.
+    // (A string, since the e2e TypeScript project has no DOM types.)
+    const prevented = await page.evaluate(`(() => {
+      const field = document.querySelector("[data-slot=command-input]");
+      const point = { identifier: 1, target: field, clientX: 100, clientY: 40 };
+      field.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [new Touch(point)] }));
+      const move = new TouchEvent("touchmove", {
+        bubbles: true,
+        cancelable: true,
+        touches: [new Touch({ ...point, clientY: 10 })],
+      });
+      field.dispatchEvent(move);
+      return move.defaultPrevented;
+    })()`);
+    expect(prevented).toBe(true);
+  });
 });
