@@ -44,6 +44,7 @@ Also reviewed: Tab bars, Tab views, Sidebars (updated June 8, 2026), Split views
 - The desktop Up link is 32 px tall, under the 44 pt hit region Apple recommends for all input.
 - No sidebar or tab bar component exists yet; shadcn `Sidebar` and `Tabs` are the starting points when needed.
 - Large titles don't collapse into the inline title on scroll; phones use the inline title from the start.
+- Search actions are global today. They should depend on the screen under the palette (opening apps stays available everywhere), but what each screen offers needs deciding screen by screen first.
 - Token fields (search filters) and outline views (nested data such as positions by account) aren't used yet. The UIKit "Elevating your iPad app with a tab bar and sidebar" and "Building a desktop-class iPad app" articles could not be read (their pages need JavaScript).
 
 ## Not in this decision
