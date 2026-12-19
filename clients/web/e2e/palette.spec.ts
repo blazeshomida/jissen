@@ -301,3 +301,33 @@ test.describe("the dock on a tablet", () => {
     await expect(page.getByRole("navigation", { name: "Dock" }).getByRole("link")).toHaveCount(6);
   });
 });
+
+test("the page behind the palette is inert and doesn't scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 400 });
+  await page.goto("/");
+  await expect(page.locator("main h1")).toBeVisible();
+  await page.keyboard.press("Control+K");
+  await expect(search(page)).toBeFocused();
+
+  const app = page.locator("#root");
+  await expect(app).toHaveJSProperty("inert", true);
+  await expect(app).toHaveAttribute("aria-hidden", "true");
+  await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+
+  // Tab never reaches the page behind.
+  for (let step = 0; step < 6; step += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- each Tab depends on the last.
+    await page.keyboard.press("Tab");
+    // oxlint-disable-next-line no-await-in-loop -- checked after every Tab.
+    expect(await app.evaluate((root) => root.contains(root.ownerDocument.activeElement))).toBe(
+      false,
+    );
+  }
+
+  await page.mouse.wheel(0, 400);
+  expect(await page.evaluate("window.scrollY")).toBe(0);
+
+  await page.keyboard.press("Escape");
+  await expect(palette(page)).toBeHidden();
+  await expect(app).toHaveJSProperty("inert", false);
+});

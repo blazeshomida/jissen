@@ -62,12 +62,32 @@ function useVisibleViewport(active: boolean) {
   return box;
 }
 
+/**
+ * Makes the app behind the palette inert while it is open: no focus, clicks or
+ * find-in-page reach it, and screen readers skip it. Base UI already hides it
+ * with aria-hidden and locks scrolling, but Tab could still leave the palette.
+ * The palette renders in a portal outside #root, so it stays interactive.
+ */
+function useInertApp(active: boolean) {
+  useEffect(() => {
+    const app = document.getElementById("root");
+    if (!active || app === null) {
+      return () => {};
+    }
+    app.inert = true;
+    return () => {
+      app.inert = false;
+    };
+  }, [active]);
+}
+
 export function CommandPalette() {
   const { palette } = useSearch({ from: "__root__" });
   const { closePalette } = usePaletteControls();
   const navigatedRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const viewport = useVisibleViewport(palette === true);
+  useInertApp(palette === true);
 
   return (
     <Dialog
