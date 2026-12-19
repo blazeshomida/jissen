@@ -1,7 +1,10 @@
-import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, notFound } from "@tanstack/react-router";
 
+import { AccountDetail, AccountNotFound } from "@/apps/accounts/AccountDetail";
+import { AccountsLayout, AccountsList } from "@/apps/accounts/Accounts";
 import { Home } from "@/apps/home/Home";
 import { Settings } from "@/apps/settings/Settings";
+import { findAccount } from "@/mocks/accounts";
 import { validatePaletteSearch } from "@/shell/paletteControls";
 import { NotFound, RootError, RootLayout } from "@/shell/RootLayout";
 
@@ -24,7 +27,39 @@ const settingsRoute = createRoute({
   component: Settings,
 });
 
-export const routeTree = rootRoute.addChildren([homeRoute, settingsRoute]);
+const accountsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "accounts",
+  component: AccountsLayout,
+});
+
+const accountsIndexRoute = createRoute({
+  getParentRoute: () => accountsRoute,
+  path: "/",
+  component: AccountsList,
+});
+
+const accountDetailRoute = createRoute({
+  getParentRoute: () => accountsRoute,
+  path: "$accountId",
+  loader: ({ params }) => {
+    const account = findAccount(params.accountId);
+    if (!account) {
+      throw notFound();
+    }
+    return account;
+  },
+  component: function AccountDetailScreen() {
+    return <AccountDetail account={accountDetailRoute.useLoaderData()} />;
+  },
+  notFoundComponent: AccountNotFound,
+});
+
+export const routeTree = rootRoute.addChildren([
+  homeRoute,
+  settingsRoute,
+  accountsRoute.addChildren([accountsIndexRoute, accountDetailRoute]),
+]);
 
 export const router = createRouter({ routeTree });
 

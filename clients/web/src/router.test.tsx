@@ -32,6 +32,21 @@ describe("router", () => {
   });
 });
 
+describe("accounts", () => {
+  it("renders the list and a detail screen", async () => {
+    expect((await render("/accounts")).markup).toContain("Evaluation 50K");
+    const { markup } = await render("/accounts/demo-02");
+    expect(markup).toContain("Funded 100K</h1>");
+    expect(markup).toContain("$100,875.00");
+    expect(markup).toContain('href="/accounts"');
+  });
+
+  it("renders an account not-found screen for unknown ids", async () => {
+    const { markup } = await render("/accounts/missing");
+    expect(markup).toContain("Account not found");
+  });
+});
+
 describe("app registry", () => {
   it("has unique ids", () => {
     const ids = apps.map((app) => app.id);

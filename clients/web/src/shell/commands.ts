@@ -77,15 +77,14 @@ export function buildCommands(
   return [...open, ...home];
 }
 
-/** Every whitespace-separated term must appear in the command's label or keywords. */
+/** Every whitespace-separated term must start a word in the command's label or keywords. */
 export function filterCommands(commands: readonly Command[], query: string): Command[] {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (terms.length === 0) {
     return [...commands];
   }
-  return commands.filter((command) =>
-    terms.every(
-      (term) => command.haystack.includes(term) || command.label.toLowerCase().includes(term),
-    ),
-  );
+  return commands.filter((command) => {
+    const words = `${command.label} ${command.haystack}`.toLowerCase().split(/\s+/);
+    return terms.every((term) => words.some((word) => word.startsWith(term)));
+  });
 }
