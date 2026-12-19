@@ -1,7 +1,18 @@
 import type { LinkProps } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 
-import { Settings, Wallet } from "lucide-react";
+import {
+  Banknote,
+  CalendarDays,
+  ChartCandlestick,
+  FileChartColumn,
+  FlaskConical,
+  NotebookPen,
+  Settings,
+  ShieldCheck,
+  Target,
+  Wallet,
+} from "lucide-react";
 
 import { type AppEntry, type AppId, appCatalog } from "./appCatalog";
 
@@ -17,6 +28,14 @@ export interface AppDefinition extends AppEntry {
 
 const icons: Record<AppId, LucideIcon> = {
   accounts: Wallet,
+  journal: NotebookPen,
+  strategies: Target,
+  research: FlaskConical,
+  markets: ChartCandlestick,
+  risk: ShieldCheck,
+  calendar: CalendarDays,
+  payouts: Banknote,
+  reports: FileChartColumn,
   settings: Settings,
 };
 

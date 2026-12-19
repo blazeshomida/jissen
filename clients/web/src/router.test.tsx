@@ -25,6 +25,13 @@ describe("router", () => {
     }
   });
 
+  it("renders every app's entry screen", async () => {
+    const screens = await Promise.all(apps.map(async (app) => (await render(app.to)).markup));
+    for (const [index, app] of apps.entries()) {
+      expect(screens[index]).toContain(`${app.label}</h1>`);
+    }
+  });
+
   it("renders a not-found screen for unknown paths", async () => {
     const { markup } = await render("/does-not-exist");
 

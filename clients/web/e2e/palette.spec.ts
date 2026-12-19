@@ -63,7 +63,8 @@ test("a palette link opens over the current screen and closes in place", async (
 test("adds and removes Home shortcuts from the palette", async ({ page }) => {
   await page.goto("/");
   const links = page.getByRole("navigation", { name: "Home shortcuts" }).getByRole("link");
-  await expect(links).toHaveText(["Accounts", "Settings"]);
+  await expect(links).toHaveCount(10);
+  await expect(links.last()).toHaveText("Settings");
 
   await page.keyboard.press("Control+K");
   await search(page).fill("remove settings");
@@ -72,15 +73,17 @@ test("adds and removes Home shortcuts from the palette", async ({ page }) => {
   await expect(page.getByRole("option", { name: "Remove Settings from Home" })).toBeHidden();
   await page.keyboard.press("Escape");
 
-  await expect(links).toHaveText(["Accounts"]);
+  await expect(links).toHaveCount(9);
+  await expect(links.last()).toHaveText("Reports");
   await page.reload();
-  await expect(links).toHaveText(["Accounts"]);
+  await expect(links).toHaveCount(9);
 
   await page.keyboard.press("Control+K");
   await search(page).fill("add");
   await page.getByRole("option", { name: "Add Settings to Home" }).click();
   await page.keyboard.press("Escape");
-  await expect(links).toHaveText(["Accounts", "Settings"]);
+  await expect(links).toHaveCount(10);
+  await expect(links.last()).toHaveText("Settings");
 });
 
 test("opening the app already on screen closes the palette and keeps focus", async ({ page }) => {
