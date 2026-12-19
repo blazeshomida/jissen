@@ -79,3 +79,21 @@ test("adds and removes Home shortcuts from the palette", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(shortcuts.getByRole("link", { name: "Settings" })).toBeVisible();
 });
+
+test("opening the app already on screen closes the palette and keeps focus", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: "Home shortcuts" })
+    .getByRole("link", { name: "Settings" })
+    .click();
+  const theme = page.getByRole("radio", { name: "Dark" });
+  await theme.focus();
+
+  await page.keyboard.press("Control+K");
+  await search(page).fill("settings");
+  await page.keyboard.press("Enter");
+
+  await expect(palette(page)).toBeHidden();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(theme).toBeFocused();
+});

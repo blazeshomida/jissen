@@ -1,6 +1,6 @@
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useRef, useState } from "react";
 
@@ -71,6 +71,7 @@ function PaletteContent({
   onNavigate: () => void;
 }) {
   const navigate = useNavigate();
+  const router = useRouter();
   const shortcuts = usePersistedStore(homeShortcutsStore);
   const [query, setQuery] = useState("");
 
@@ -83,7 +84,11 @@ function PaletteContent({
       case "open": {
         const app = findApp(action.appId);
         if (app) {
-          onNavigate();
+          // Opening the app already on screen just closes the palette, so focus
+          // returns to where it was; a new screen focuses its own heading.
+          if (router.state.location.pathname !== app.to) {
+            onNavigate();
+          }
           void navigate({ to: app.to, replace: true });
         }
         return;
