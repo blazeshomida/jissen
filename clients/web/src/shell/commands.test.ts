@@ -40,6 +40,11 @@ describe("filterCommands", () => {
     expect(labels(filterCommands(commands, "acc"))).toEqual(["Accounts", "Add Accounts to Home"]);
   });
 
+  it("matches the start of words, so move does not match remove", () => {
+    const all = buildCommands(apps, ["settings", "accounts"]);
+    expect(labels(filterCommands(all, "move accounts"))).toEqual(["Move Accounts left on Home"]);
+  });
+
   it("requires every term", () => {
     expect(labels(filterCommands(commands, "add journal"))).toEqual(["Add Journal to Home"]);
     expect(filterCommands(commands, "journal remove")).toEqual([]);

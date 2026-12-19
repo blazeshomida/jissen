@@ -1,7 +1,6 @@
-import { Link } from "@tanstack/react-router";
-
 import { Button } from "@/components/ui/button";
 import { homeShortcutsStore } from "@/shell/registry";
+import { ScreenHeader } from "@/shell/ScreenHeader";
 import { type ThemePreference, themePreferences, themeStore } from "@/shell/theme";
 import { usePersistedStore } from "@/shell/usePersistedStore";
 
@@ -16,15 +15,7 @@ export function Settings() {
 
   return (
     <main className="mx-auto grid max-w-2xl gap-8 p-8">
-      <header className="grid gap-2">
-        <Link
-          className="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline"
-          to="/"
-        >
-          Home
-        </Link>
-        <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
-      </header>
+      <ScreenHeader title="Settings" up={{ label: "Home", to: "/" }} />
 
       <fieldset className="grid gap-3">
         <legend className="mb-2 font-medium">Appearance</legend>

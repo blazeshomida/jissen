@@ -17,6 +17,13 @@ export interface AppEntry {
 
 export const appCatalog = [
   {
+    id: "accounts",
+    label: "Accounts",
+    description: "Prop and broker accounts",
+    keywords: ["brokers", "prop", "balances", "funded"],
+    path: "/accounts",
+  },
+  {
     id: "settings",
     label: "Settings",
     description: "Appearance and Home preferences",
@@ -27,7 +34,7 @@ export const appCatalog = [
 
 export type AppId = (typeof appCatalog)[number]["id"];
 
-export const defaultHomeShortcuts: readonly AppId[] = ["settings"];
+export const defaultHomeShortcuts: readonly AppId[] = ["accounts", "settings"];
 
 export const homeShortcutsStore = createHomeShortcutsStore(
   appCatalog.map((app) => app.id),
