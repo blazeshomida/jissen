@@ -127,4 +127,9 @@
   html {
     @apply font-sans;
   }
+  /* The heading focused after navigation is a starting point for screen readers
+     and Tab, not a control, so it never shows a ring. Controls keep focus-visible. */
+  main h1[tabindex="-1"]:focus {
+    @apply outline-none;
+  }
 }

@@ -9,9 +9,24 @@ test("opens Settings from a Home shortcut and returns with Back", async ({ page 
   const heading = page.getByRole("heading", { level: 1, name: "Settings" });
   await expect(heading).toBeVisible();
   await expect(heading).toBeFocused();
+  await expect(heading).toHaveCSS("outline-style", "none");
 
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1, name: "Jissen" })).toBeVisible();
+  const home = page.getByRole("heading", { level: 1, name: "Jissen" });
+  await expect(home).toBeFocused();
+  await expect(home).toHaveCSS("outline-style", "none");
+});
+
+test("a heading focused by keyboard navigation shows no ring", async ({ page }) => {
+  await page.goto("/");
+
+  const shortcuts = page.getByRole("navigation", { name: "Home shortcuts" });
+  await shortcuts.getByRole("link", { name: "Settings" }).focus();
+  await page.keyboard.press("Enter");
+
+  const heading = page.getByRole("heading", { level: 1, name: "Settings" });
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveCSS("outline-style", "none");
 });
 
 test("theme choice persists across reloads", async ({ page }) => {
