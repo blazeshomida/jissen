@@ -1,6 +1,17 @@
 import { Link, Outlet, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Toaster } from "@/components/ui/toast";
+
 import { CommandPalette } from "./CommandPalette";
 import { usePaletteControls } from "./paletteControls";
 import { ThemeController } from "./ThemeController";
@@ -50,31 +61,54 @@ export function RootLayout() {
   useFocusHeadingOnNavigate();
   usePaletteShortcut();
   return (
-    <>
+    <Toaster>
       <ThemeController />
       <Outlet />
       <CommandPalette />
-    </>
+    </Toaster>
   );
 }
 
-export function ScreenMessage({ title, children }: { title: string; children: React.ReactNode }) {
+function ScreenMessage({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children?: React.ReactNode;
+}) {
   return (
-    <main className="mx-auto grid min-h-svh max-w-xl content-center gap-4 p-8">
-      <h1 className="text-large-title">{title}</h1>
-      <div className="text-muted-foreground">{children}</div>
-      <Link className="w-fit text-link underline underline-offset-4" to="/">
-        Go to Home
-      </Link>
+    <main className="mx-auto grid min-h-svh max-w-xl content-center p-4 sm:p-8">
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>
+            <h1 className="text-large-title">{title}</h1>
+          </EmptyTitle>
+          <EmptyDescription>{description}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          {children}
+          <Link to="/" className={buttonVariants({ variant: "outline" })}>
+            Go to Home
+          </Link>
+        </EmptyContent>
+      </Empty>
     </main>
   );
 }
 
 export function NotFound() {
-  return <ScreenMessage title="Page not found">This page doesn&apos;t exist.</ScreenMessage>;
+  return <ScreenMessage title="Page not found" description="This page doesn't exist." />;
 }
 
 export function RootError({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : "An unexpected error occurred.";
-  return <ScreenMessage title="Something went wrong">{message}</ScreenMessage>;
+  return (
+    <ScreenMessage title="Something went wrong" description="This screen failed to load.">
+      <Alert variant="destructive">
+        <AlertDescription>{message}</AlertDescription>
+      </Alert>
+    </ScreenMessage>
+  );
 }

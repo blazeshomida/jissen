@@ -15,7 +15,7 @@ Read the [root instructions](../AGENTS.md) first.
 Build screens from shadcn components before writing custom markup. Follow the vendored [shadcn skill](.claude/skills/shadcn/SKILL.md) (installed with `pnpm dlx skills add shadcn/ui --skill shadcn`, pinned in `skills-lock.json`; update it the same way, never by hand). In short:
 
 - Check `src/components/ui/` and `pnpm exec shadcn search` first, and read `pnpm exec shadcn docs <name>` before using a component.
-- Use variants and semantic tokens (`bg-muted`, `text-positive`, `text-negative`), not raw palette colors or `dark:` overrides. Add new tokens to `src/index.css`.
+- Use variants and semantic tokens (`bg-muted`, `text-gain`, `text-loss`, `text-link`), not raw palette colors or `dark:` overrides. Add new tokens to `src/index.css`.
 - Use the `render` prop for custom Base UI triggers. For links styled as buttons, put `buttonVariants()` on the TanStack `Link`, because `Button` with `render` adds `role="button"`.
 - The command palette is shadcn `Command` (cmdk) with `shouldFilter={false}`; matching stays in `src/shell/commands.ts`.
 - `vite.config.ts` composes configuration owned by `tooling/`. Preserve the minimal Vite+ compatibility catalog and override, strict TypeScript and the stable Babel React Compiler in inference mode.

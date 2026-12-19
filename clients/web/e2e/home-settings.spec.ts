@@ -32,14 +32,16 @@ test("a heading focused by keyboard navigation shows no ring", async ({ page }) 
 test("theme choice persists across reloads", async ({ page }) => {
   await page.goto("/settings");
 
-  await page.getByRole("radio", { name: "Dark" }).check();
+  const dark = page.getByRole("button", { name: "Dark" });
+  await dark.click();
+  await expect(dark).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveClass(/dark/);
 
   await page.reload();
-  await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
+  await expect(dark).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveClass(/dark/);
 
-  await page.getByRole("radio", { name: "Light" }).check();
+  await page.getByRole("button", { name: "Light" }).click();
   await expect(page.locator("html")).not.toHaveClass(/dark/);
 });
 
@@ -64,6 +66,7 @@ test("invalid stored shortcuts fall back to defaults, and reset restores them", 
 
   await page.goto("/settings");
   await page.getByRole("button", { name: "Reset Home shortcuts" }).click();
+  await expect(page.getByText("Home shortcuts restored")).toBeVisible();
   await page.goto("/");
   await expect(shortcuts.getByRole("link", { name: "Settings" })).toBeVisible();
 });

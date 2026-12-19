@@ -86,7 +86,7 @@ test("opening the app already on screen closes the palette and keeps focus", asy
     .getByRole("navigation", { name: "Home shortcuts" })
     .getByRole("link", { name: "Settings" })
     .click();
-  const theme = page.getByRole("radio", { name: "Dark" });
+  const theme = page.getByRole("button", { name: "Dark" });
   await theme.focus();
 
   await page.keyboard.press("Control+K");
