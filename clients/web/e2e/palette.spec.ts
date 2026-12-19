@@ -201,27 +201,6 @@ test.describe("on a touch screen", () => {
     expect(await page.evaluate("window.scrollY")).toBe(0);
   });
 
-  test("scrolls iOS makes while the keyboard opens are put back, so the field stays at the top", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Search apps" }).tap();
-    await expect(search(page)).toBeFocused();
-    // iOS scrolls overflow-hidden boxes to reveal a focused field; mimic that.
-    await palette(page).evaluate((element) => {
-      element.scrollTop = 200;
-      element.querySelector("[cmdk-root]")!.scrollTop = 200;
-    });
-    await expect
-      .poll(() =>
-        palette(page).evaluate(
-          (element) => element.scrollTop + element.querySelector("[cmdk-root]")!.scrollTop,
-        ),
-      )
-      .toBe(0);
-    await expect(search(page)).toBeInViewport();
-  });
-
   test("tapping search focuses the search field", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Search apps" }).tap();
@@ -395,7 +374,7 @@ test("the page behind the palette is inert and doesn't scroll", async ({ page })
 test.describe("touch scrolling in the phone search sheet", () => {
   test.use({ viewport: { width: 390, height: 500 }, hasTouch: true, isMobile: true });
 
-  test("a drag scrolls the results, and nothing else", async ({ page, context }) => {
+  test("a drag scrolls the results", async ({ page, context }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Search apps" }).tap();
     await expect(search(page)).toBeFocused();
@@ -417,21 +396,5 @@ test.describe("touch scrolling in the phone search sheet", () => {
     }
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await expect.poll(() => results.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-
-    // A drag on the field, outside the list, can't pan the page under the sheet.
-    // (A string, since the e2e TypeScript project has no DOM types.)
-    const prevented = await page.evaluate(`(() => {
-      const field = document.querySelector("[data-slot=command-input]");
-      const point = { identifier: 1, target: field, clientX: 100, clientY: 40 };
-      field.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [new Touch(point)] }));
-      const move = new TouchEvent("touchmove", {
-        bubbles: true,
-        cancelable: true,
-        touches: [new Touch({ ...point, clientY: 10 })],
-      });
-      field.dispatchEvent(move);
-      return move.defaultPrevented;
-    })()`);
-    expect(prevented).toBe(true);
   });
 });

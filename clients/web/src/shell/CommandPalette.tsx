@@ -37,71 +37,25 @@ const sectionHeader =
 
 /**
  * The part of the page the person can see. iOS Safari draws the keyboard over
- * the page and may scroll the page to show the focused field, so a sheet pinned
- * to the layout viewport would run under the keyboard or off the top. The phone
- * sheet follows the visible viewport instead.
- *
- * iOS also scrolls things that shouldn't scroll while it brings up the keyboard
- * (the page, even with scrolling locked, and the sheet's own overflow-hidden
- * boxes), and it doesn't always send a resize when the keyboard finishes
- * opening. So while the sheet is open this puts any such scroll back at once,
- * and re-measures every frame for a second after focus moves.
+ * the page, so a sheet pinned to the layout viewport would run under the
+ * keyboard. The phone sheet follows the visible viewport instead. It only
+ * measures: it never scrolls the page or anything else to correct iOS.
  */
 function useVisibleViewport(active: boolean) {
   const [box, setBox] = useState<{ top: number; height: number } | null>(null);
   useEffect(() => {
-    const viewport = globalThis.visualViewport;
-    if (!active || !viewport) {
-      return () => {};
-    }
-    let frame = 0;
-    let settleUntil = 0;
+    const viewport = active ? globalThis.visualViewport : undefined;
     function update() {
-      if (!viewport) {
-        return;
-      }
-      const top = viewport.offsetTop;
-      const { height } = viewport;
-      setBox((old) => (old?.top === top && old.height === height ? old : { top, height }));
-    }
-    function settle() {
-      update();
-      if (performance.now() < settleUntil) {
-        frame = requestAnimationFrame(settle);
+      if (viewport) {
+        setBox({ top: viewport.offsetTop, height: viewport.height });
       }
     }
-    function watch() {
-      settleUntil = performance.now() + 1000;
-      cancelAnimationFrame(frame);
-      settle();
-    }
-    function unscroll(event: Event) {
-      const target = event.target;
-      if (target === document) {
-        if (window.scrollY !== 0) {
-          window.scrollTo(0, 0);
-        }
-        update();
-      } else if (
-        target instanceof Element &&
-        target.closest("[role=dialog]") &&
-        !target.closest("[cmdk-list]") &&
-        target.scrollTop !== 0
-      ) {
-        target.scrollTop = 0;
-      }
-    }
-    watch();
-    viewport.addEventListener("resize", update);
-    viewport.addEventListener("scroll", update);
-    document.addEventListener("focusin", watch);
-    document.addEventListener("scroll", unscroll, { capture: true });
+    update();
+    viewport?.addEventListener("resize", update);
+    viewport?.addEventListener("scroll", update);
     return () => {
-      cancelAnimationFrame(frame);
-      viewport.removeEventListener("resize", update);
-      viewport.removeEventListener("scroll", update);
-      document.removeEventListener("focusin", watch);
-      document.removeEventListener("scroll", unscroll, { capture: true });
+      viewport?.removeEventListener("resize", update);
+      viewport?.removeEventListener("scroll", update);
       setBox(null);
     };
   }, [active]);
@@ -177,44 +131,6 @@ export function CommandPalette() {
   );
 }
 
-/**
- * Keeps touch scrolling inside the results list. With the keyboard up, iOS
- * Safari lets a drag pan the whole page under the sheet (the page's scroll
- * indicator shows and the list doesn't move), and it chains a drag past the
- * list's ends to the page. So a drag outside the list, or past its ends, does
- * nothing; a drag inside it scrolls it.
- */
-function useTouchScrollOnlyIn(list: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    let startY = 0;
-    function onTouchStart(event: TouchEvent) {
-      startY = event.touches[0]?.clientY ?? 0;
-    }
-    function onTouchMove(event: TouchEvent) {
-      const element = list.current;
-      const y = event.touches[0]?.clientY ?? startY;
-      const inside =
-        element !== null && event.target instanceof Node && element.contains(event.target);
-      if (!inside) {
-        event.preventDefault();
-        return;
-      }
-      const dragsDown = y > startY;
-      const atTop = element.scrollTop <= 0;
-      const atBottom = element.scrollTop + element.clientHeight >= element.scrollHeight - 1;
-      if ((dragsDown && atTop) || (!dragsDown && atBottom)) {
-        event.preventDefault();
-      }
-    }
-    document.addEventListener("touchstart", onTouchStart, { passive: true });
-    document.addEventListener("touchmove", onTouchMove, { passive: false });
-    return () => {
-      document.removeEventListener("touchstart", onTouchStart);
-      document.removeEventListener("touchmove", onTouchMove);
-    };
-  }, [list]);
-}
-
 function PaletteContent({
   inputRef,
   onNavigate,
@@ -226,8 +142,6 @@ function PaletteContent({
   const router = useRouter();
   const shortcuts = usePersistedStore(homeShortcutsStore);
   const [query, setQuery] = useState("");
-  const listRef = useRef<HTMLDivElement>(null);
-  useTouchScrollOnlyIn(listRef);
 
   // Filtering stays in plain TypeScript (word-prefix matching, shared with tests),
   // so cmdk only renders and handles keyboard selection.
@@ -314,11 +228,7 @@ function PaletteContent({
           <X aria-hidden="true" className="size-5" />
         </DialogClose>
       </div>
-      <CommandList
-        ref={listRef}
-        aria-label="Results"
-        className="max-h-none min-h-0 flex-1 overscroll-none"
-      >
+      <CommandList aria-label="Results" className="max-h-none min-h-0 flex-1 overscroll-none">
         <CommandEmpty>No results</CommandEmpty>
         {topHit ? (
           <CommandGroup heading="Top hit" className="**:[[cmdk-group-heading]]:sr-only">
