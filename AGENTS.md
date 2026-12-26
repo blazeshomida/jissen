@@ -13,7 +13,7 @@ Jissen is a trading business platform. This repository holds its clients, its se
 
 ## Shared engineering guidance
 
-Read relevant `skills/<name>/SKILL.md` entrypoints and pertinent references from [Skills at the reviewed revision](https://github.com/blazeshomida/skills/tree/802f52f43f7bf1d368e34d81d58e19c1db582c41/skills). Native installation is optional. If unavailable, follow local essentials and report material gaps.
+Read relevant `skills/<name>/SKILL.md` entrypoints and pertinent references from [Skills at the reviewed revision](https://github.com/blazeshomida/skills/tree/8ee7f5a5dc002128ae4e840c2270dc40761e2729/skills). Native installation is optional. If unavailable, follow local essentials and report material gaps.
 
 | Work | Skills |
 | --- | --- |
